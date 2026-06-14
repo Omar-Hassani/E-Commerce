@@ -1,0 +1,80 @@
+﻿@model Product
+
+<form method="post" asp-action="Details" asp-controller="Home" asp-area="Customer">    <input type="hidden" name="ProductId" value="@Model.Id" />
+    <input type="hidden" name="Id" value="0" />
+
+    <div class="container my-5">
+        <div class="card shadow border-0 rounded-4 overflow-hidden">
+            <div class="card-header bg-primary bg-gradient text-light py-4">
+                <div class="row px-4">
+                    <div class="col-12 col-md-6">
+                        <h1 class="text-white uppercase fw-bold mb-0">@Model.Name</h1>
+                        <p class="text-white-50 mb-0">القسم: @Model.Category?.Name</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="py-3">
+                    <div class="row">
+                        <div class="col-6 col-md-2 offset-lg-1 text-center mb-3">
+                            <a asp-action="Index" asp-controller="Home" asp-area="Customer" class="btn btn-outline-primary my-2 btn-sm text-uppercase fw-bold rounded-pill px-4">
+                                <i class="bi bi-arrow-left-circle"></i> العودة للمتجر
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="row px-4">
+                        <div class="col-12 col-lg-4 text-center mb-4">
+                            @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                            {
+                                <img src="@Model.ImageUrl" width="100%" class="rounded-3 border shadow-sm" style="max-height:400px; object-fit:cover;" alt="@Model.Name" />
+                            }
+                            else
+                            {
+                                <div class="bg-light d-flex align-items-center justify-content-center rounded-3 border" style="height:300px;">
+                                    <span class="text-muted">لا توجد صورة للمنتج</span>
+                                </div>
+                            }
+                        </div>
+
+                        <div class="col-12 col-lg-6 offset-lg-1">
+                            <div class="ps-lg-3">
+                                <div class="row text-center pl-2 my-3">
+                                    <div class="p-2 col-12 col-md-4 bg-light border-bottom text-dark fw-bold">
+                                        السعر الحالي
+                                    </div>
+                                    <div class="p-2 col-12 col-md-4 bg-primary text-white fw-bold text-gradient fs-5">
+                                        @Model.Price.ToString("C")
+                                    </div>
+                                </div>
+
+                                <div class="row pl-2 my-4">
+                                    <h4 class="text-secondary fw-bold">نبذة عن المنتج:</h4>
+                                    <p class="text-dark lh-base" style="white-space: pre-line;">@Model.Description</p>
+                                </div>
+
+                                <div class="row pl-2 mb-4 align-items-center">
+                                    <div class="col-md-4">
+                                        <h5 class="text-dark mb-md-0 fw-bold">الكمية المطلوبة:</h5>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <input type="number" name="Count" value="1" min="1" class="form-control text-center shadow-sm" style="border-radius: 8px;" />
+                                    </div>
+                                </div>
+
+                                <div class="row pl-2">
+                                    <div class="col-12 col-md-8">
+                                        <button type="submit" class="btn btn-primary bg-gradient w-100 py-3 text-uppercase fw-bold rounded-pill shadow">
+                                            <i class="bi bi-cart-plus-fill fs-5"></i> إضافة إلى عربة التسوق
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

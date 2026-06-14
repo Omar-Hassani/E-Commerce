@@ -1,0 +1,88 @@
+﻿@model OrderVM
+
+<form method="post">
+    <input asp-for="OrderHeader.Id" hidden />
+    <div class="container my-5">
+        <div class="card shadow border-0 rounded-4">
+            <div class="card-header bg-dark bg-gradient text-light py-4">
+                <div class="row px-4">
+                    <div class="col-6">
+                        <h5 class="pt-2 text-white fw-bold"><i class="bi bi-info-circle-fill"></i> تفاصيل الطلب رقم #@Model.OrderHeader.Id</h5>
+                    </div>
+                    <div class="col-6 text-end">
+                        <a asp-action="Index" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold">العودة للوحة الطلبات</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4">
+                <div class="row">
+                    <div class="col-12 col-lg-6 pb-4">
+                        <h4 class="text-primary fw-bold mb-3">تفاصيل التوصيل</h4>
+                        <div class="row my-2">
+                            <div class="col-3 pt-2"><label>الاسم</label></div>
+                            <div class="col-9"><input asp-for="OrderHeader.Name" class="form-control" /></div>
+                        </div>
+                        <div class="row my-2">
+                            <div class="col-3 pt-2"><label>الهاتف</label></div>
+                            <div class="col-9"><input asp-for="OrderHeader.PhoneNumber" class="form-control" /></div>
+                        </div>
+                        <div class="row my-2">
+                            <div class="col-3 pt-2"><label>العنوان</label></div>
+                            <div class="col-9"><input asp-for="OrderHeader.StreetAddress" class="form-control" /></div>
+                        </div>
+                        <div class="row my-2">
+                            <div class="col-3 pt-2"><label>المدينة</label></div>
+                            <div class="col-9"><input asp-for="OrderHeader.City" class="form-control" /></div>
+                        </div>
+                        <div class="row my-2">
+                            <div class="col-3 pt-2"><label>الرمز البريدي</label></div>
+                            <div class="col-9"><input asp-for="OrderHeader.PostalCode" class="form-control" /></div>
+                        </div>
+                        <div class="row my-2">
+                            <div class="col-3 pt-2"><label>تاريخ الطلب</label></div>
+                            <div class="col-9"><input value="@Model.OrderHeader.OrderDate.ToString("yyyy-MM-dd HH:mm")" readonly class="form-control bg-light" /></div>
+                        </div>
+                        <button type="submit" asp-action="UpdateOrderDetails" class="btn btn-warning w-100 mt-3 rounded-pill fw-bold text-dark shadow-sm">تحديث بيانات الشحن</button>
+                    </div>
+
+                    <div class="col-12 col-lg-5 offset-lg-1">
+                        <h4 class="text-primary fw-bold mb-3">ملخص الفاتورة</h4>
+                        <ul class="list-group mb-3 shadow-sm">
+                            <li class="list-group-item bg-dark text-white p-3 fw-bold">حالة الطلب الحالية: @Model.OrderHeader.OrderStatus</li>
+                            @foreach (var detail in Model.OrderDetailList)
+                            {
+                                <li class="list-group-item d-flex justify-content-between p-3">
+                                    <div>
+                                        <h6 class="my-0 fw-bold">@detail.Product.Name</h6>
+                                        <small class="text-muted">السعر: @detail.Price.ToString("C") × @detail.Count</small>
+                                    </div>
+                                    <span class="text-primary fw-bold">@((detail.Price * detail.Count).ToString("C"))</span>
+                                </li>
+                            }
+                            <li class="list-group-item d-flex justify-content-between bg-light p-3">
+                                <span class="fw-bold">الإجمالي الكلي</span>
+                                <strong class="text-primary fs-5 fw-bold">@Model.OrderHeader.OrderTotal.ToString("C")</strong>
+                            </li>
+                        </ul>
+
+                        <div class="mt-4">
+                            @if (Model.OrderHeader.OrderStatus == "Pending")
+                            {
+                                <button type="submit" asp-action="ProcessOrder" class="btn btn-primary bg-gradient w-100 py-2 my-1 rounded-pill fw-bold shadow">قبول وتأكيد الطلب</button>
+                            }
+                            @if (Model.OrderHeader.OrderStatus == "Approved")
+                            {
+                                <button type="submit" asp-action="ShipOrder" class="btn btn-success bg-gradient w-100 py-2 my-1 rounded-pill fw-bold shadow">شحن الطلب الآن</button>
+                            }
+                            @if (Model.OrderHeader.OrderStatus != "Shipped" && Model.OrderHeader.OrderStatus != "Cancelled")
+                            {
+                                <button type="submit" asp-action="CancelOrder" class="btn btn-danger bg-gradient w-100 py-2 my-1 rounded-pill fw-bold shadow">إلغاء الطلب</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>

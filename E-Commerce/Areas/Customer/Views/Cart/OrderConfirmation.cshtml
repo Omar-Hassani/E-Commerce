@@ -1,0 +1,16 @@
+﻿<div class="container my-5 text-center py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 bg-light p-5 rounded-4 shadow-sm border">
+            <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+            <h2 class="text-success fw-bold mt-4">تم استلام طلبك بنجاح!</h2>
+            <p class="text-secondary fs-5 mt-2">شكراً للتسوق معنا، تم إنشاء فاتورتك ويتم الآن مراجعة الطلب.</p>
+
+            <div class="bg-white p-3 rounded-3 border my-4">
+                <span class="text-muted fw-bold">رقم الطلب الخاص بك: </span>
+                <span class="text-primary fw-bold fs-5">#@ViewBag.OrderId</span>
+            </div>
+
+            <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-primary bg-gradient rounded-pill px-5 py-3 fw-bold fs-5 shadow">العودة للرئيسية</a>
+        </div>
+    </div>
+</div>

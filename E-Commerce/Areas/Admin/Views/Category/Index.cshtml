@@ -1,0 +1,53 @@
+﻿@using E_Commerce.Models
+@model List<Category>
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-6">
+            <h2 class="text-primary">قائمة الأقسام</h2>
+        </div>
+        <div class="col-6 text-end">
+            <a asp-area="Admin" asp-controller="Category" asp-action="Create" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> إنشاء قسم جديد
+            </a>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-striped table-hover text-center">
+        <thead class="table-dark">
+            <tr>
+                <th>اسم القسم</th>
+                <th>ترتيب العرض</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var obj in Model.OrderBy(u => u.DisplayOrder))
+                {
+                    <tr>
+                        <td>@obj.Name</td>
+                        <td>@obj.DisplayOrder</td>
+                        <td>
+                            <div class="w-75 btn-group" role="group">
+                                <a asp-controller="Category" asp-action="Edit" asp-route-id="@obj.Id" class="btn btn-success mx-2">
+                                    تعديل
+                                </a>
+                                <a asp-controller="Category" asp-action="Delete" asp-route-id="@obj.Id" class="btn btn-danger mx-2">
+                                    حذف
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="3" class="text-muted">لا توجد أقسام مضافة بعد.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

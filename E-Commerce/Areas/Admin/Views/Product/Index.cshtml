@@ -1,0 +1,66 @@
+﻿@using E_Commerce.Models
+@model List<Product>
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-6">
+            <h2 class="text-primary">قائمة المنتجات</h2>
+        </div>
+        <div class="col-6 text-end">
+            <a asp-controller="Product" asp-action="Upsert" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> إضافة منتج جديد
+            </a>
+        </div>
+    </div>
+
+    <table class="table table-bordered table-striped table-hover align-middle text-center">
+        <thead class="table-dark">
+            <tr>
+                <th>الصورة</th>
+                <th>اسم المنتج</th>
+                <th>السعر</th>
+                <th>القسم التابع له</th>
+                <th>الإجراءات</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (Model != null && Model.Any())
+            {
+                foreach (var obj in Model)
+                {
+                    <tr>
+                        <td>
+                            @if (!string.IsNullOrEmpty(obj.ImageUrl))
+                            {
+                                <img src="@obj.ImageUrl" width="60" class="rounded shadow-sm" alt="@obj.Name" />
+                            }
+                            else
+                            {
+                                <span class="text-muted">لا توجد صورة</span>
+                            }
+                        </td>
+                        <td>@obj.Name</td>
+                        <td>@obj.Price.ToString("C")</td>
+                        <td>@obj.Category?.Name</td>
+                        <td>
+                            <div class="w-75 btn-group" role="group">
+                                <a asp-controller="Product" asp-action="Upsert" asp-route-id="@obj.Id" class="btn btn-success mx-2">
+                                    تعديل
+                                </a>
+                                <a asp-controller="Product" asp-action="Delete" asp-route-id="@obj.Id" class="btn btn-danger mx-2">
+                                    حذف
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            }
+            else
+            {
+                <tr>
+                    <td colspan="5" class="text-muted">لا توجد منتجات مضافة بعد.</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

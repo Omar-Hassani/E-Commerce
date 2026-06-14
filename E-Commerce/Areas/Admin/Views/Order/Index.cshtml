@@ -1,0 +1,49 @@
+﻿@model IEnumerable<OrderHeader>
+
+<div class="container my-5">
+    <div class="card shadow border-0 rounded-4">
+        <div class="card-header bg-dark bg-gradient text-light py-4">
+            <div class="row px-4">
+                <div class="col-6">
+                    <h5 class="pt-2 text-white fw-bold"><i class="bi bi-list-stars"></i> لوحة إدارة واستعراض الطلبات</h5>
+                </div>
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+            <table class="table table-bordered table-striped align-middle text-center" style="width:100%">
+                <thead class="table-dark">
+                    <tr>
+                        <th>رقم الطلب</th>
+                        <th>الاسم</th>
+                        <th>رقم الهاتف</th>
+                        <th>تاريخ الطلب</th>
+                        <th>الحالة</th>
+                        <th>الإجمالي</th>
+                        <th>التحكم</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-bold text-secondary">#@item.Id</td>
+                            <td>@item.Name</td>
+                            <td>@item.PhoneNumber</td>
+                            <td>@item.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>
+                                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">@item.OrderStatus</span>
+                            </td>
+                            <td class="fw-bold text-primary">@item.OrderTotal.ToString("C")</td>
+                            <td>
+                                <a asp-action="Details" asp-route-orderId="@item.Id" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                    <i class="bi bi-pencil-square"></i> التفاصيل
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
