@@ -31,7 +31,7 @@
                     </div>
                     <div class="col-md-6">
                         <label asp-for="Input.Password" class="form-label"></label>
-                        <div class="position-relative">
+                        <div class="pw-field">
                             <input asp-for="Input.Password" id="regPassword" class="form-control" autocomplete="new-password" dir="ltr" />
                             <button type="button" class="pw-toggle" data-toggle-password="#regPassword" aria-label="إظهار كلمة المرور"><i class="bi bi-eye"></i></button>
                         </div>
@@ -39,7 +39,10 @@
                     </div>
                     <div class="col-md-6">
                         <label asp-for="Input.ConfirmPassword" class="form-label"></label>
-                        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" dir="ltr" />
+                        <div class="pw-field">
+                            <input asp-for="Input.ConfirmPassword" id="regConfirmPassword" class="form-control" autocomplete="new-password" dir="ltr" />
+                            <button type="button" class="pw-toggle" data-toggle-password="#regConfirmPassword" aria-label="إظهار كلمة المرور"><i class="bi bi-eye"></i></button>
+                        </div>
                         <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
                     </div>
                 </div>

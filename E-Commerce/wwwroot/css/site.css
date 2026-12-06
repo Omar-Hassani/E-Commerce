@@ -624,7 +624,19 @@ a:hover { color: var(--brand-600); }
 .auth-points { display: grid; gap: 1rem; list-style: none; padding: 0; margin: 2rem 0 0; }
 .auth-points li { display: flex; gap: .75rem; align-items: center; }
 .auth-points i { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .14); color: #fff; }
-.pw-toggle { position: absolute; inset-inline-end: .5rem; top: 50%; transform: translateY(-50%); border: 0; background: transparent; color: var(--muted); padding: .4rem; z-index: 5; }
+/* حقل كلمة المرور: الحقل اتجاهه LTR والزر على يساره، لذلك نحجز له مساحة داخل الحقل حتى لا يتداخل مع النص */
+.pw-field { position: relative; }
+.pw-field .form-control { padding-left: 3rem; }
+.pw-field .form-control::-ms-reveal, .pw-field .form-control::-ms-clear { display: none; } /* إخفاء عين المتصفح المدمجة (Edge) لتجنب ظهور عينين */
+.pw-toggle {
+    position: absolute; left: .4rem; top: 50%; transform: translateY(-50%);
+    width: 36px; height: 36px;
+    display: grid; place-items: center;
+    border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted);
+    z-index: 5; transition: background .2s, color .2s;
+}
+.pw-toggle:hover { background: var(--line-soft); color: var(--ink); }
 .or-sep { display: flex; align-items: center; gap: .75rem; color: var(--muted); font-size: .82rem; margin: 1.5rem 0; }
 .or-sep::before, .or-sep::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
