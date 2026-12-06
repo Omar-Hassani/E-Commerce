@@ -1,53 +1,64 @@
-﻿@using E_Commerce.Models
-@model List<Category>
+﻿@model List<Category>
+@{
+    ViewData["Title"] = "إدارة الأقسام";
+}
 
-<div class="container mt-4">
-    <div class="row mb-3">
-        <div class="col-6">
-            <h2 class="text-primary">قائمة الأقسام</h2>
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <h1>الأقسام</h1>
+            <p>نظّم منتجاتك في أقسام لتسهيل التصفح على العملاء</p>
         </div>
-        <div class="col-6 text-end">
-            <a asp-area="Admin" asp-controller="Category" asp-action="Create" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> إنشاء قسم جديد
-            </a>
-        </div>
+        <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> قسم جديد</a>
     </div>
 
-    <table class="table table-bordered table-striped table-hover text-center">
-        <thead class="table-dark">
-            <tr>
-                <th>اسم القسم</th>
-                <th>ترتيب العرض</th>
-                <th>الإجراءات</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model != null && Model.Any())
-            {
-                foreach (var obj in Model.OrderBy(u => u.DisplayOrder))
-                {
-                    <tr>
-                        <td>@obj.Name</td>
-                        <td>@obj.DisplayOrder</td>
-                        <td>
-                            <div class="w-75 btn-group" role="group">
-                                <a asp-controller="Category" asp-action="Edit" asp-route-id="@obj.Id" class="btn btn-success mx-2">
-                                    تعديل
-                                </a>
-                                <a asp-controller="Category" asp-action="Delete" asp-route-id="@obj.Id" class="btn btn-danger mx-2">
-                                    حذف
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="3" class="text-muted">لا توجد أقسام مضافة بعد.</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <partial name="_AdminNav" />
+
+    <div class="surface overflow-hidden">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-modern">
+                    <thead>
+                        <tr>
+                            <th>اسم القسم</th>
+                            <th>ترتيب العرض</th>
+                            <th>عدد المنتجات</th>
+                            <th class="text-end">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var obj in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="table-thumb ic-brand" style="width: 40px; height: 40px;"><i class="bi bi-tag text-primary"></i></span>
+                                        <span class="fw-bold text-ink">@obj.Name</span>
+                                    </div>
+                                </td>
+                                <td><span class="pill num">@obj.DisplayOrder</span></td>
+                                <td class="num">@obj.Products.Count</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a asp-action="Edit" asp-route-id="@obj.Id" class="btn btn-light btn-sm"><i class="bi bi-pencil"></i> تعديل</a>
+                                        <a asp-action="Delete" asp-route-id="@obj.Id" class="btn btn-soft-danger btn-sm"><i class="bi bi-trash3"></i> حذف</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="icon"><i class="bi bi-tags"></i></div>
+                <h3>لا توجد أقسام بعد</h3>
+                <p>ابدأ بإنشاء أول قسم لتتمكن من إضافة المنتجات.</p>
+                <a asp-action="Create" class="btn btn-primary"><i class="bi bi-plus-lg"></i> إنشاء قسم</a>
+            </div>
+        }
+    </div>
 </div>

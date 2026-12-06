@@ -1,169 +1,198 @@
-﻿using E_Commerce.Models.ViewModels;
-using E_Commerce.Models;
+﻿using E_Commerce.Models;
+using E_Commerce.Models.ViewModels;
 using E_Commerce.Repository.IRepository;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using E_Commerce.Utility;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace E_Commerce.Areas.Admin.Controllers
 {
     [Area("Admin")]
-    [Authorize(Roles = SD.Role_Admin)] // 🔥 السطر الحاسم: لن يدخل هنا إلا من يملك دور Admin فقط!
+    [Authorize(Roles = SD.Role_Admin)]
     public class ProductController : Controller
     {
         private readonly IUnitOfWork _unitOfWork;
         private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly ILogger<ProductController> _logger;
 
-        public ProductController(IUnitOfWork unitOfWork, IWebHostEnvironment webHostEnvironment)
+        public ProductController(IUnitOfWork unitOfWork, IWebHostEnvironment webHostEnvironment, ILogger<ProductController> logger)
         {
             _unitOfWork = unitOfWork;
             _webHostEnvironment = webHostEnvironment;
+            _logger = logger;
         }
 
         public IActionResult Index()
         {
-            List<Product> productList = _unitOfWork.Product.GetAll(includeProperties: "Category").ToList();
+            var productList = _unitOfWork.Product
+                .GetAll(includeProperties: "Category")
+                .OrderByDescending(p => p.Id)
+                .ToList();
+
             return View(productList);
         }
 
-        // 2. صفحة الـ Upsert (GET) - تعرض فورم فارغ للإدخال أو مليء للتعديل
         public IActionResult Upsert(int? id)
         {
-            // تجهيز الـ ViewModel وتعبئة قائمة الأقسام من قاعدة البيانات
-            ProductVM productVM = new()
+            var productVM = new ProductVM
             {
-                CategoryList = _unitOfWork.Category.GetAll().Select(u => new SelectListItem
-                {
-                    Text = u.Name,
-                    Value = u.Id.ToString()
-                }),
+                CategoryList = GetCategoryList(),
                 Product = new Product()
             };
 
-            // حالة الإضافة (Insert): الـ ID غير موجود أو صفر
-            if (id == null || id == 0)
+            if (id is null or 0)
             {
                 return View(productVM);
             }
-            else // حالة التعديل (Update): نقوم بجلب بيانات المنتج الحالي
-            {
-                productVM.Product = _unitOfWork.Product.Get(u => u.Id == id);
-                if (productVM.Product == null)
-                {
-                    return NotFound();
-                }
-                return View(productVM);
-            }
-        }
 
-        // 3. استقبال البيانات وحفظ الصورة (POST)
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Upsert(ProductVM productVM, IFormFile? file) // IFormFile يستقبل الملف المرفوع
-        {
-            if (ModelState.IsValid)
-            {
-                string wwwRootPath = _webHostEnvironment.WebRootPath; // مسار مجلد wwwroot الفعلي على السيرفر
+            var product = _unitOfWork.Product.Get(u => u.Id == id);
+            if (product == null) return NotFound();
 
-                if (file != null)
-                {
-                    // توليد اسم عشوائي وفريد للملف لمنع تكرار الأسماء وتداخلها
-                    string fileName = Guid.NewGuid().ToString() + Path.GetExtension(file.FileName);
-                    // تحديد المسار النهائي لحفظ الصورة داخل الـ wwwroot
-                    string productPath = Path.Combine(wwwRootPath, @"images\products");
-
-                    // في حالة التعديل: لو المنتج له صورة قديمة نقوم بحذفها أولاً لنوفر مساحة السيرفر
-                    if (!string.IsNullOrEmpty(productVM.Product.ImageUrl))
-                    {
-                        var oldImagePath = Path.Combine(wwwRootPath, productVM.Product.ImageUrl.TrimStart('\\'));
-                        if (System.IO.File.Exists(oldImagePath))
-                        {
-                            System.IO.File.Delete(oldImagePath);
-                        }
-                    }
-
-                    // حفظ الملف الفعلي داخل المجلد على السيرفر
-                    using (var fileStream = new FileStream(Path.Combine(productPath, fileName), FileMode.Create))
-                    {
-                        file.CopyTo(fileStream);
-                    }
-
-                    // حفظ رابط الصورة في حقل الـ ImageUrl داخل قاعدة البيانات
-                    productVM.Product.ImageUrl = @"\images\products\" + fileName;
-                }
-
-                // اتخاذ القرار: هل نقوم بالإضافة أم التعديل؟
-                if (productVM.Product.Id == 0)
-                {
-                    _unitOfWork.Product.Add(productVM.Product);
-                }
-                else
-                {
-                    _unitOfWork.Product.Update(productVM.Product);
-                }
-
-                _unitOfWork.Save();
-                return RedirectToAction("Index");
-            }
-
-            // لو فشل الـ Validation نعيد تعبئة القائمة المنسدلة حتى لا تظهر الصفحة خطأ للمستخدم
-            productVM.CategoryList = _unitOfWork.Category.GetAll().Select(u => new SelectListItem
-            {
-                Text = u.Name,
-                Value = u.Id.ToString()
-            });
+            productVM.Product = product;
             return View(productVM);
         }
 
-        // 4. صفحة تأكيد حذف المنتج (GET)
-        public IActionResult Delete(int? id)
+        [HttpPost]
+        [RequestSizeLimit(10 * 1024 * 1024)]
+        public IActionResult Upsert(ProductVM productVM, IFormFile? file)
         {
-            if (id == null || id == 0)
+            Product? existing = null;
+            if (productVM.Product.Id != 0)
             {
-                return NotFound();
+                existing = _unitOfWork.Product.Get(u => u.Id == productVM.Product.Id);
+                if (existing == null) return NotFound();
             }
 
-            // جلب بيانات المنتج مع اسم القسم الخاص به لعرضه للمستخدم قبل الحذف
-            Product? productFromDb = _unitOfWork.Product.Get(u => u.Id == id, includeProperties: "Category");
-
-            if (productFromDb == null)
+            if (!_unitOfWork.Category.Any(c => c.Id == productVM.Product.CategoryId))
             {
-                return NotFound();
+                ModelState.AddModelError("Product.CategoryId", "يرجى اختيار قسم صحيح");
             }
 
-            return View(productFromDb);
-        }
-
-        // 5. تنفيذ الحذف الفعلي وتنظيف السيرفر من الصورة (POST)
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public IActionResult DeletePOST(int? id)
-        {
-            Product? obj = _unitOfWork.Product.Get(u => u.Id == id);
-            if (obj == null)
+            if (file != null)
             {
-                return NotFound();
-            }
-
-            // *** الشغل الاحترافي: حذف الصورة من الـ wwwroot أولاً ***
-            if (!string.IsNullOrEmpty(obj.ImageUrl))
-            {
-                string wwwRootPath = _webHostEnvironment.WebRootPath;
-                var oldImagePath = Path.Combine(wwwRootPath, obj.ImageUrl.TrimStart('\\'));
-
-                // إذا كانت الصورة موجودة فعلياً على القرص، قم بمسحها
-                if (System.IO.File.Exists(oldImagePath))
+                var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
+                if (!SD.AllowedImageExtensions.Contains(ext))
                 {
-                    System.IO.File.Delete(oldImagePath);
+                    ModelState.AddModelError("file", "صيغة الصورة غير مدعومة. الصيغ المسموحة: " + string.Join("، ", SD.AllowedImageExtensions));
+                }
+                else if (file.Length == 0 || file.Length > SD.MaxImageSizeBytes)
+                {
+                    ModelState.AddModelError("file", "حجم الصورة يجب أن يكون أقل من 5 ميغابايت");
                 }
             }
 
-            // حذف السطر من قاعدة البيانات
+            if (!ModelState.IsValid)
+            {
+                productVM.CategoryList = GetCategoryList();
+                productVM.Product.ImageUrl = existing?.ImageUrl;
+                return View(productVM);
+            }
+
+            // مسار الصورة يُؤخذ دائماً من قاعدة البيانات وليس من الفورم (منع التلاعب بالحقل المخفي)
+            productVM.Product.ImageUrl = null;
+
+            if (file != null)
+            {
+                var newImageUrl = SaveImage(file);
+                if (existing != null)
+                {
+                    DeleteImage(existing.ImageUrl);
+                }
+                productVM.Product.ImageUrl = newImageUrl;
+            }
+
+            if (existing == null)
+            {
+                _unitOfWork.Product.Add(productVM.Product);
+                TempData["success"] = "تمت إضافة المنتج بنجاح";
+            }
+            else
+            {
+                _unitOfWork.Product.Update(productVM.Product);
+                TempData["success"] = "تم تحديث المنتج بنجاح";
+            }
+
+            _unitOfWork.Save();
+            return RedirectToAction(nameof(Index));
+        }
+
+        public IActionResult Delete(int? id)
+        {
+            if (id is null or 0) return NotFound();
+
+            var productFromDb = _unitOfWork.Product.Get(u => u.Id == id, includeProperties: "Category");
+            if (productFromDb == null) return NotFound();
+
+            ViewBag.HasOrders = _unitOfWork.OrderDetail.Any(d => d.ProductId == productFromDb.Id);
+            return View(productFromDb);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        public IActionResult DeletePOST(int? id)
+        {
+            var obj = _unitOfWork.Product.Get(u => u.Id == id);
+            if (obj == null) return NotFound();
+
+            // حذف منتج مرتبط بطلبات سابقة سيحذف تفاصيل تلك الطلبات (Cascade) ويفسد سجل المبيعات
+            if (_unitOfWork.OrderDetail.Any(d => d.ProductId == obj.Id))
+            {
+                TempData["error"] = "لا يمكن حذف منتج موجود في طلبات سابقة حفاظاً على سجل المبيعات.";
+                return RedirectToAction(nameof(Index));
+            }
+
+            DeleteImage(obj.ImageUrl);
             _unitOfWork.Product.Remove(obj);
             _unitOfWork.Save();
 
-            return RedirectToAction("Index"); // العودة لجدول المنتجات
+            TempData["success"] = "تم حذف المنتج بنجاح";
+            return RedirectToAction(nameof(Index));
+        }
+
+        // ───────────── أدوات مساعدة ─────────────
+
+        private IEnumerable<SelectListItem> GetCategoryList() =>
+            _unitOfWork.Category.GetAll()
+                .OrderBy(c => c.DisplayOrder)
+                .Select(u => new SelectListItem { Text = u.Name, Value = u.Id.ToString() })
+                .ToList();
+
+        private string SaveImage(IFormFile file)
+        {
+            var folder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "products");
+            Directory.CreateDirectory(folder);
+
+            var fileName = Guid.NewGuid() + Path.GetExtension(file.FileName).ToLowerInvariant();
+            using (var stream = new FileStream(Path.Combine(folder, fileName), FileMode.Create))
+            {
+                file.CopyTo(stream);
+            }
+
+            // شرطة أمامية لتعمل الروابط على كل الأنظمة (ويندوز ولينكس)
+            return "/" + SD.ProductImagesFolder + "/" + fileName;
+        }
+
+        private void DeleteImage(string? imageUrl)
+        {
+            if (string.IsNullOrWhiteSpace(imageUrl)) return;
+
+            try
+            {
+                // دعم المسارات القديمة المخزنة بشرطة خلفية "\images\products\..."
+                var relative = imageUrl.Replace('\\', '/').TrimStart('/');
+                var productsRoot = Path.GetFullPath(Path.Combine(_webHostEnvironment.WebRootPath, "images", "products"));
+                var fullPath = Path.GetFullPath(Path.Combine(_webHostEnvironment.WebRootPath, relative));
+
+                // لا نحذف أي ملف خارج مجلد صور المنتجات
+                if (fullPath.StartsWith(productsRoot, StringComparison.OrdinalIgnoreCase) && System.IO.File.Exists(fullPath))
+                {
+                    System.IO.File.Delete(fullPath);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "تعذر حذف الصورة {ImageUrl}", imageUrl);
+            }
         }
     }
 }

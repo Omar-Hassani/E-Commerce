@@ -1,0 +1,53 @@
+@model List<OrderHeader>
+@{
+    ViewData["Title"] = "طلباتي";
+}
+
+<div class="container">
+    <div class="page-head">
+        <h1>طلباتي</h1>
+        <p>تابع حالة طلباتك السابقة والحالية</p>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="surface overflow-hidden">
+            <div class="table-responsive">
+                <table class="table table-modern">
+                    <thead>
+                        <tr>
+                            <th>رقم الطلب</th>
+                            <th>التاريخ</th>
+                            <th>الحالة</th>
+                            <th>الإجمالي</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-ink num">#@order.Id</td>
+                                <td class="num">@order.OrderDate.ToString("yyyy/MM/dd")</td>
+                                <td><partial name="_StatusBadge" model="order.OrderStatus" /></td>
+                                <td class="fw-bold text-ink num">@order.OrderTotal.ToString("C")</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-light btn-sm">التفاصيل <i class="bi bi-arrow-left"></i></a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="surface empty-state">
+            <div class="icon"><i class="bi bi-receipt"></i></div>
+            <h3>لا توجد طلبات بعد</h3>
+            <p>عندما تقوم بأول عملية شراء ستظهر طلباتك هنا.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary"><i class="bi bi-bag"></i> ابدأ التسوق</a>
+        </div>
+    }
+</div>

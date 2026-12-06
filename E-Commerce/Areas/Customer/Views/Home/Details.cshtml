@@ -1,80 +1,111 @@
 ﻿@model Product
+@{
+    ViewData["Title"] = Model.Name;
+    var related = ViewBag.Related as List<Product> ?? new List<Product>();
+}
 
-<form method="post" asp-action="Details" asp-controller="Home" asp-area="Customer">    <input type="hidden" name="ProductId" value="@Model.Id" />
-    <input type="hidden" name="Id" value="0" />
+<div class="container">
+    <div class="page-head pb-3">
+        <nav class="crumbs" aria-label="breadcrumb">
+            <a asp-action="Index">الرئيسية</a>
+            <i class="bi bi-chevron-left fs-8"></i>
+            <span>@Model.Category?.Name</span>
+            <i class="bi bi-chevron-left fs-8"></i>
+            <span class="text-ink">@Model.Name</span>
+        </nav>
+    </div>
 
-    <div class="container my-5">
-        <div class="card shadow border-0 rounded-4 overflow-hidden">
-            <div class="card-header bg-primary bg-gradient text-light py-4">
-                <div class="row px-4">
-                    <div class="col-12 col-md-6">
-                        <h1 class="text-white uppercase fw-bold mb-0">@Model.Name</h1>
-                        <p class="text-white-50 mb-0">القسم: @Model.Category?.Name</p>
-                    </div>
-                </div>
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-6">
+            <div class="gallery fade-up">
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="@Model.Name" />
+                }
+                else
+                {
+                    <i class="bi bi-image no-img"></i>
+                }
             </div>
+        </div>
 
-            <div class="card-body p-4">
-                <div class="py-3">
-                    <div class="row">
-                        <div class="col-6 col-md-2 offset-lg-1 text-center mb-3">
-                            <a asp-action="Index" asp-controller="Home" asp-area="Customer" class="btn btn-outline-primary my-2 btn-sm text-uppercase fw-bold rounded-pill px-4">
-                                <i class="bi bi-arrow-left-circle"></i> العودة للمتجر
-                            </a>
+        <div class="col-lg-6">
+            <div class="fade-up" style="animation-delay: 80ms">
+                @if (Model.Category != null)
+                {
+                    <span class="eyebrow"><i class="bi bi-tag"></i> @Model.Category.Name</span>
+                }
+                <h1 class="pd-title">@Model.Name</h1>
+
+                <div class="mb-4">
+                    <span class="pd-price num">@Model.Price.ToString("C")</span>
+                </div>
+
+                <div class="divider"></div>
+
+                <h2 class="h6 fw-bold mb-2">وصف المنتج</h2>
+                <p class="pd-desc mb-4">@Model.Description</p>
+
+                <form method="post" asp-action="Details" asp-route-productId="@Model.Id" class="surface surface-pad">
+                    <input type="hidden" name="productId" value="@Model.Id" />
+                    <label class="form-label" for="count">الكمية</label>
+                    <div class="d-flex flex-wrap gap-3 align-items-center">
+                        <div class="qty" data-qty>
+                            <button type="button" data-step="1" aria-label="زيادة"><i class="bi bi-plus-lg"></i></button>
+                            <input type="number" id="count" name="count" value="1" min="1" max="1000" inputmode="numeric" />
+                            <button type="button" data-step="-1" aria-label="إنقاص"><i class="bi bi-dash-lg"></i></button>
                         </div>
+                        <button type="submit" class="btn btn-primary btn-lg flex-grow-1" style="height: 52px;">
+                            <i class="bi bi-bag-plus"></i> أضف إلى السلة
+                        </button>
                     </div>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <p class="fs-8 text-muted mt-3 mb-0"><i class="bi bi-info-circle me-1"></i> سيُطلب منك تسجيل الدخول لإضافة المنتج إلى السلة.</p>
+                    }
+                </form>
 
-                    <div class="row px-4">
-                        <div class="col-12 col-lg-4 text-center mb-4">
-                            @if (!string.IsNullOrEmpty(Model.ImageUrl))
-                            {
-                                <img src="@Model.ImageUrl" width="100%" class="rounded-3 border shadow-sm" style="max-height:400px; object-fit:cover;" alt="@Model.Name" />
-                            }
-                            else
-                            {
-                                <div class="bg-light d-flex align-items-center justify-content-center rounded-3 border" style="height:300px;">
-                                    <span class="text-muted">لا توجد صورة للمنتج</span>
-                                </div>
-                            }
-                        </div>
-
-                        <div class="col-12 col-lg-6 offset-lg-1">
-                            <div class="ps-lg-3">
-                                <div class="row text-center pl-2 my-3">
-                                    <div class="p-2 col-12 col-md-4 bg-light border-bottom text-dark fw-bold">
-                                        السعر الحالي
-                                    </div>
-                                    <div class="p-2 col-12 col-md-4 bg-primary text-white fw-bold text-gradient fs-5">
-                                        @Model.Price.ToString("C")
-                                    </div>
-                                </div>
-
-                                <div class="row pl-2 my-4">
-                                    <h4 class="text-secondary fw-bold">نبذة عن المنتج:</h4>
-                                    <p class="text-dark lh-base" style="white-space: pre-line;">@Model.Description</p>
-                                </div>
-
-                                <div class="row pl-2 mb-4 align-items-center">
-                                    <div class="col-md-4">
-                                        <h5 class="text-dark mb-md-0 fw-bold">الكمية المطلوبة:</h5>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <input type="number" name="Count" value="1" min="1" class="form-control text-center shadow-sm" style="border-radius: 8px;" />
-                                    </div>
-                                </div>
-
-                                <div class="row pl-2">
-                                    <div class="col-12 col-md-8">
-                                        <button type="submit" class="btn btn-primary bg-gradient w-100 py-3 text-uppercase fw-bold rounded-pill shadow">
-                                            <i class="bi bi-cart-plus-fill fs-5"></i> إضافة إلى عربة التسوق
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="perks mt-4">
+                    <div class="perk"><i class="bi bi-truck"></i> توصيل سريع خلال 2-5 أيام عمل</div>
+                    <div class="perk"><i class="bi bi-arrow-repeat"></i> إمكانية الإرجاع والاستبدال خلال 14 يوماً</div>
+                    <div class="perk"><i class="bi bi-patch-check"></i> منتج أصلي بضمان الجودة</div>
                 </div>
             </div>
         </div>
     </div>
-</form>
+
+    @if (related.Any())
+    {
+        <section class="mt-5 pt-4">
+            <div class="section-title">
+                <h2>منتجات مشابهة</h2>
+                <a asp-action="Index" class="fw-bold fs-7">عرض الكل <i class="bi bi-arrow-left"></i></a>
+            </div>
+            <div class="product-grid">
+                @foreach (var p in related)
+                {
+                    <article class="product-card">
+                        <div class="media">
+                            @if (!string.IsNullOrEmpty(p.ImageUrl))
+                            {
+                                <img src="@p.ImageUrl" alt="@p.Name" loading="lazy" />
+                            }
+                            else
+                            {
+                                <i class="bi bi-image no-img"></i>
+                            }
+                        </div>
+                        <div class="body">
+                            <h3 class="title"><a asp-action="Details" asp-route-productId="@p.Id">@p.Name</a></h3>
+                            <p class="desc">@p.Description</p>
+                            <div class="foot">
+                                <span class="price num">@p.Price.ToString("C")</span>
+                                <span class="go" aria-hidden="true"><i class="bi bi-arrow-left"></i></span>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </div>
+        </section>
+    }
+</div>

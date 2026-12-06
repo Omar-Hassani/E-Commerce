@@ -8,7 +8,10 @@ namespace E_Commerce.Repository.IRepository
         IEnumerable<T> GetAll(Expression<Func<T, bool>>? filter = null, string? includeProperties = null);
 
         // جلب عنصر واحد بناءً على شرط معين
-        T Get(Expression<Func<T, bool>> filter, string? includeProperties = null);
+        T? Get(Expression<Func<T, bool>> filter, string? includeProperties = null);
+
+        // فحص سريع لوجود عنصر يحقق الشرط دون جلب بياناته
+        bool Any(Expression<Func<T, bool>> filter);
 
         // إضافة عنصر جديد
         void Add(T entity);

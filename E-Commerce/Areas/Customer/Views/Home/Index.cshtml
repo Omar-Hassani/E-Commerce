@@ -1,465 +1,206 @@
-﻿@using E_Commerce.Models
-@model IEnumerable<Product>
+﻿@model List<Product>
+@{
+    ViewData["Title"] = "الرئيسية";
+    var categories = Model.Where(p => p.Category != null)
+                          .GroupBy(p => p.CategoryId)
+                          .Select(g => new { Id = g.Key, g.First().Category!.Name, g.First().Category!.DisplayOrder, Count = g.Count() })
+                          .OrderBy(c => c.DisplayOrder)
+                          .ToList();
+    var showcase = Model.Where(p => !string.IsNullOrEmpty(p.ImageUrl)).Take(2).ToList();
+}
 
-<div class="hero-section py-5 mb-4 position-relative overflow-hidden border-bottom border-light">
-    <div class="container text-center py-5 position-relative z-3 animate-fade-up">
-        <span class="badge bg-soft-primary text-primary rounded-pill px-3 py-2 fw-bold uppercase tracking-wider mb-3 small-badge">
-            <i class="bi bi-sparkles me-1"></i> تشكيلة عام 2026 الحصرية
-        </span>
-        <h1 class="display-3 text-dark fw-black mb-3 tracking-tight">
-            أحدث المنتجات في <span class="premium-gradient-text">متجرنا</span>
-        </h1>
-        <p class="text-muted fs-5 mx-auto max-w-2xl fw-medium lh-base">
-            اكتشف العروض الاستثنائية والقطع الحصرية المصممة بعناية فائقة لتلبي تطلعاتك.
-        </p>
-        <div class="premium-line mx-auto mt-4"></div>
-    </div>
-    <div class="glow-orb orb-1"></div>
-    <div class="glow-orb orb-2"></div>
-</div>
-
-<div class="container mb-5">
-
-    @if (Model != null && Model.Any())
-    {
-        var categories = Model.Where(p => p.Category != null).Select(p => p.Category.Name).Distinct().ToList();
-
-        <div class="row mb-5 animate-fade-up align-items-center justify-content-between g-3" style="animation-delay: 0.1s;">
-            <div class="col-md-8 d-flex justify-content-start flex-wrap gap-2 filter-container">
-                <button class="btn btn-filter active" data-filter="all">كل المنتجات</button>
-                @foreach (var catName in categories)
-                {
-                    var filterId = catName.Replace(" ", "-");
-                    <button class="btn btn-filter" data-filter="@filterId">@catName</button>
-                }
+<section class="hero">
+    <div class="hero-grid"></div>
+    <div class="container hero-inner">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6 fade-up">
+                <span class="eyebrow"><i class="bi bi-stars"></i> تشكيلة @DateTime.Now.Year الجديدة</span>
+                <h1>تسوّق أحدث المنتجات <span class="grad">بثقة وسهولة</span></h1>
+                <p class="lead">اكتشف قطعاً مختارة بعناية بجودة عالية وأسعار منافسة، مع توصيل سريع وتجربة شراء آمنة من البداية للنهاية.</p>
+                <div class="d-flex flex-wrap gap-2 mt-4">
+                    <a href="#products" class="btn btn-primary btn-lg"><i class="bi bi-bag"></i> تسوّق الآن</a>
+                    @if (User.Identity?.IsAuthenticated != true)
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light btn-lg">أنشئ حساباً مجانياً</a>
+                    }
+                </div>
+                <div class="hero-stats">
+                    <div class="stat"><strong class="num">@Model.Count+</strong><span>منتج متوفر</span></div>
+                    <div class="stat"><strong class="num">@categories.Count</strong><span>أقسام متنوعة</span></div>
+                    <div class="stat"><strong class="num">24/7</strong><span>دعم العملاء</span></div>
+                </div>
             </div>
-
-            <div class="col-md-3 d-flex justify-content-md-end justify-content-start">
-                <div class="sort-wrapper w-100" style="max-w: 220px;">
-                    <select class="form-select premium-sort-select" id="price-sorter">
-                        <option value="default" selected>الترتيب الافتراضي</option>
-                        <option value="price-asc">السعر: من الأقل للأعلى ↑</option>
-                        <option value="price-desc">السعر: من الأعلى للأقل ↓</option>
-                    </select>
+            <div class="col-lg-6 d-none d-lg-block">
+                <div class="hero-art">
+                    @for (int i = 0; i < 2; i++)
+                    {
+                        var p = i < showcase.Count ? showcase[i] : null;
+                        <div class="hero-card c@(i + 1)">
+                            <div class="ph">
+                                @if (p != null)
+                                {
+                                    <img src="@p.ImageUrl" alt="@p.Name" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-bag-heart"></i>
+                                }
+                            </div>
+                            <div class="meta">
+                                <span>@(p?.Name ?? "منتج مميز")</span>
+                                @if (p != null) { <span class="price num">@p.Price.ToString("C")</span> }
+                            </div>
+                        </div>
+                    }
                 </div>
             </div>
         </div>
-    }
+    </div>
+</section>
 
-    <div class="row pb-3" id="products-grid">
-        @if (Model != null && Model.Any())
+<div class="container">
+    <div class="features">
+        <div class="feature"><span class="ic"><i class="bi bi-truck"></i></span><div><strong>توصيل سريع</strong><span>إلى باب منزلك</span></div></div>
+        <div class="feature"><span class="ic"><i class="bi bi-shield-lock"></i></span><div><strong>دفع آمن</strong><span>حماية كاملة لبياناتك</span></div></div>
+        <div class="feature"><span class="ic"><i class="bi bi-arrow-counterclockwise"></i></span><div><strong>إرجاع مجاني</strong><span>خلال 14 يوماً</span></div></div>
+        <div class="feature"><span class="ic"><i class="bi bi-headset"></i></span><div><strong>دعم متواصل</strong><span>نحن هنا لمساعدتك</span></div></div>
+    </div>
+
+    <section id="products" class="pt-5 mt-3">
+        <div class="section-title">
+            <div>
+                <h2>منتجاتنا</h2>
+                <p class="text-muted mb-0 mt-1">تصفح التشكيلة الكاملة واختر ما يناسبك</p>
+            </div>
+        </div>
+
+        @if (Model.Any())
         {
-            foreach (var product in Model)
-            {
-                var productCatClass = product.Category != null ? product.Category.Name.Replace(" ", "-") : "none";
-
-                <div class="col-xl-3 col-lg-4 col-md-6 col-sm-6 col-12 mb-5 product-item-container transition-smooth"
-                     data-category="@productCatClass"
-                     data-price="@product.Price"
-                     data-order="@product.Id">
-                    <div class="card h-100 premium-card position-relative border-0 bg-white">
-
-                        <span class="badge glass-badge position-absolute m-3 top-0 start-0 z-3 fs-7 fw-bold px-3 py-2 rounded-pill">
-                            @product.Category?.Name
-                        </span>
-
-                        <div class="position-relative overflow-hidden img-wrapper rounded-4" style="height: 280px; background-color: #fafafa;">
-                            @if (!string.IsNullOrEmpty(product.ImageUrl))
-                            {
-                                <img src="@product.ImageUrl" class="premium-img w-100 h-100" style="object-fit: contain; padding: 25px;" alt="@product.Name" />
-                            }
-                            else
-                            {
-                                <div class="d-flex flex-column align-items-center justify-content-center h-100 text-muted bg-soft-light">
-                                    <i class="bi bi-image text-muted fs-2 mb-2"></i>
-                                    <span class="small fw-semibold">لا توجد صورة للمنتج</span>
-                                </div>
-                            }
-
-                            <div class="premium-overlay d-flex align-items-center justify-content-center">
-                                <a asp-action="Details" asp-route-productId="@product.Id" class="btn btn-blur rounded-circle shadow-sm p-3 transition-smooth">
-                                    <i class="bi bi-arrows-fullscreen fs-5 text-dark"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <div class="card-body d-flex flex-column pt-3 px-1 pb-0">
-                            <h5 class="card-title text-dark fw-bold text-truncate mb-1 fs-6" title="@product.Name">
-                                <a asp-action="Details" asp-route-productId="@product.Id" class="text-decoration-none text-dark card-title-link">
-                                    @product.Name
-                                </a>
-                            </h5>
-
-                            <p class="card-text text-muted flex-grow-1 text-truncate-2 mb-3 fs-7">
-                                @product.Description
-                            </p>
-
-                            <div class="d-flex justify-content-between align-items-center mt-auto pt-2 border-top border-light-subtle">
-                                <div class="d-flex flex-column">
-                                    <span class="fs-4 fw-black text-dark tracking-tight">
-                                        @product.Price.ToString("C")
-                                    </span>
-                                </div>
-
-                                <a asp-action="Details" asp-route-productId="@product.Id" class="btn-details-capsule text-decoration-none d-inline-flex align-items-center justify-content-center transition-smooth">
-                                    <span class="btn-text">Details</span>
-                                    <span class="btn-icon-wrap"><i class="bi bi-arrow-left fs-6"></i></span>
-                                </a>
-                            </div>
-                        </div>
-
-                    </div>
+            <div class="toolbar">
+                <div class="chips" role="tablist">
+                    <button type="button" class="chip active" data-filter="all">الكل <span class="n num">@Model.Count</span></button>
+                    @foreach (var cat in categories)
+                    {
+                        <button type="button" class="chip" data-filter="@cat.Id">@cat.Name <span class="n num">@cat.Count</span></button>
+                    }
                 </div>
-            }
+                <div class="d-flex flex-wrap gap-2">
+                    <div class="search-box">
+                        <i class="bi bi-search"></i>
+                        <input type="search" id="product-search" class="form-control" placeholder="ابحث عن منتج..." aria-label="بحث" />
+                    </div>
+                    <select class="form-select" id="price-sorter" aria-label="ترتيب">
+                        <option value="default">الأحدث</option>
+                        <option value="price-asc">السعر: من الأقل للأعلى</option>
+                        <option value="price-desc">السعر: من الأعلى للأقل</option>
+                        <option value="name">الاسم أبجدياً</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="product-grid" id="products-grid">
+                @{ var index = 0; }
+                @foreach (var product in Model)
+                {
+                    <div class="product-item"
+                         data-category="@product.CategoryId"
+                         data-price="@product.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)"
+                         data-order="@index"
+                         data-name="@product.Name.ToLowerInvariant()">
+                        <article class="product-card h-100" style="animation-delay: @(Math.Min(index, 12) * 40)ms">
+                            <div class="media">
+                                @if (!string.IsNullOrEmpty(product.ImageUrl))
+                                {
+                                    <img src="@product.ImageUrl" alt="@product.Name" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-image no-img"></i>
+                                }
+                                @if (product.Category != null)
+                                {
+                                    <span class="tag">@product.Category.Name</span>
+                                }
+                            </div>
+                            <div class="body">
+                                <h3 class="title">
+                                    <a asp-action="Details" asp-route-productId="@product.Id">@product.Name</a>
+                                </h3>
+                                <p class="desc">@product.Description</p>
+                                <div class="foot">
+                                    <span class="price num">@product.Price.ToString("C")</span>
+                                    <span class="go" aria-hidden="true"><i class="bi bi-arrow-left"></i></span>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    index++;
+                }
+            </div>
+
+            <div id="no-results" class="surface empty-state d-none">
+                <div class="icon"><i class="bi bi-search"></i></div>
+                <h3>لا توجد نتائج مطابقة</h3>
+                <p>جرّب كلمة بحث مختلفة أو اختر قسماً آخر.</p>
+            </div>
         }
         else
         {
-            <div class="col-12 text-center py-5 my-5 animate-fade-up">
-                <div class="empty-icon-wrap mx-auto mb-4 d-flex align-items-center justify-content-center rounded-circle">
-                    <i class="bi bi-folder2-open text-muted display-4"></i>
-                </div>
-                <h4 class="text-dark fw-bold">المجموعة غير متوفرة حالياً</h4>
-                <p class="text-muted max-w-md mx-auto fs-6">نحن نعمل على توفير باقة مميزة من المنتجات قريباً.</p>
+            <div class="surface empty-state">
+                <div class="icon"><i class="bi bi-box-seam"></i></div>
+                <h3>لا توجد منتجات حالياً</h3>
+                <p>نعمل على إضافة تشكيلة مميزة من المنتجات قريباً، ترقبونا!</p>
             </div>
         }
-    </div>
+    </section>
 </div>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const filterButtons = document.querySelectorAll(".btn-filter");
-        const priceSorter = document.getElementById("price-sorter");
-        const productsGrid = document.getElementById("products-grid");
+@section Scripts {
+    <script>
+        (function () {
+            const grid = document.getElementById("products-grid");
+            if (!grid) return;
 
-        // جلب العناصر وتحويلها لمصفوفة حقيقية لتسهيل الفرز والترتيب
-        let productItems = Array.from(document.querySelectorAll(".product-item-container"));
+            const items = Array.from(grid.querySelectorAll(".product-item"));
+            const chips = document.querySelectorAll(".chip[data-filter]");
+            const sorter = document.getElementById("price-sorter");
+            const search = document.getElementById("product-search");
+            const empty = document.getElementById("no-results");
+            let filter = "all";
 
-        // 1. وظيفة الفلترة (حسب الفئة)
-        filterButtons.forEach(button => {
-            button.addEventListener("click", function () {
-                document.querySelector(".btn-filter.active").classList.remove("active");
-                this.classList.add("active");
-                applyFilterAndSort();
-            });
-        });
+            function apply() {
+                const term = (search.value || "").trim().toLowerCase();
+                const sort = sorter.value;
 
-        // 2. الاستماع لتغيير فرز الأسعار
-        if (priceSorter) {
-            priceSorter.addEventListener("change", function () {
-                applyFilterAndSort();
-            });
-        }
+                items.sort((a, b) => {
+                    switch (sort) {
+                        case "price-asc": return parseFloat(a.dataset.price) - parseFloat(b.dataset.price);
+                        case "price-desc": return parseFloat(b.dataset.price) - parseFloat(a.dataset.price);
+                        case "name": return a.dataset.name.localeCompare(b.dataset.name, "ar");
+                        default: return parseInt(a.dataset.order) - parseInt(b.dataset.order);
+                    }
+                });
 
-        // الحاوية المركزية لتطبيق الحركتين معاً دون تعارض
-        function applyFilterAndSort() {
-            const activeFilter = document.querySelector(".btn-filter.active").getAttribute("data-filter");
-            const sortValue = priceSorter ? priceSorter.value : "default";
+                let visible = 0;
+                items.forEach(item => {
+                    grid.appendChild(item);
+                    const show = (filter === "all" || item.dataset.category === filter) && (!term || item.dataset.name.includes(term));
+                    item.classList.toggle("is-hidden", !show);
+                    if (show) visible++;
+                });
 
-            // أولاً: إجراء عملية فرز وترتيب المصفوفة في الذاكرة
-            productItems.sort((a, b) => {
-                if (sortValue === "price-asc") {
-                    return parseFloat(a.getAttribute("data-price")) - parseFloat(b.getAttribute("data-price"));
-                } else if (sortValue === "price-desc") {
-                    return parseFloat(b.getAttribute("data-price")) - parseFloat(a.getAttribute("data-price"));
-                } else {
-                    // العودة للترتيب الافتراضي بحسب الـ Id
-                    return parseInt(a.getAttribute("data-order")) - parseInt(b.getAttribute("data-order"));
-                }
-            });
-
-            // ثانياً: إعادة حقن العناصر بالترتيب الجديد داخل الـ Grid وتطبيق شروط الإظهار/الإخفاء
-            productItems.forEach(item => {
-                productsGrid.appendChild(item); // نقل العنصر للترتيب الجديد تلقائياً
-
-                const itemCategory = item.getAttribute("data-category");
-                if (activeFilter === "all" || itemCategory === activeFilter) {
-                    item.style.display = "block";
-                    setTimeout(() => {
-                        item.style.opacity = "1";
-                        item.style.transform = "scale(1)";
-                    }, 10);
-                } else {
-                    item.style.opacity = "0";
-                    item.style.transform = "scale(0.95)";
-                    setTimeout(() => { item.style.display = "none"; }, 300);
-                }
-            });
-        }
-    });
-</script>
-
-<style>
-    /* 💎 التنسيقات الفاخرة المحدثة للفلترة الشاملة والـ Sort */
-    @@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;900&display=swap');
-
-    body {
-        font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
-        background-color: #ffffff;
-    }
-
-    .fw-black {
-        font-weight: 900 !important;
-    }
-
-    .fs-7 {
-        font-size: 0.88rem !important;
-    }
-
-    .max-w-2xl {
-        max-w: 42rem;
-    }
-
-    .max-w-md {
-        max-w: 28rem;
-    }
-
-    /* 🎨 حقل الترتيب ذو النمط المودرن الفخم */
-    .premium-sort-select {
-        border-radius: 30px;
-        padding: 10px 20px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        background-color: #ffffff;
-        border: 1px solid #e8e8ed;
-        color: #111111;
-        cursor: pointer;
-        box-shadow: 0 2px 10px rgba(0,0,0,0.01);
-        transition: all 0.3s ease;
-    }
-
-        .premium-sort-select:focus {
-            border-color: #111111;
-            box-shadow: 0 0 0 3px rgba(17, 17, 17, 0.05);
-            color: #000000;
-        }
-
-    /* أزرار الفلترة الكبسولية */
-    .btn-filter {
-        background-color: #f5f5f7;
-        color: #111111;
-        border: none;
-        padding: 10px 24px;
-        font-size: 0.9rem;
-        font-weight: 600;
-        border-radius: 30px;
-        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-        .btn-filter:hover {
-            background-color: #e8e8ed;
-            color: #000000;
-        }
-
-        .btn-filter.active {
-            background-color: #111111;
-            color: #ffffff;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
-        }
-
-    /* هيدر الإضاءة المحيطية الفخم */
-    .hero-section {
-        background-color: #ffffff;
-    }
-
-    .bg-soft-primary {
-        background-color: rgba(13, 110, 253, 0.06);
-    }
-
-    .small-badge {
-        font-size: 0.75rem;
-        letter-spacing: 0.05em;
-    }
-
-    .premium-gradient-text {
-        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-        -webkit-background-clip: text;
-        -webkit-text-fill-color: transparent;
-    }
-
-    .premium-line {
-        width: 40px;
-        height: 3px;
-        background-color: #212529;
-        border-radius: 10px;
-    }
-
-    .glow-orb {
-        position: absolute;
-        border-radius: 50%;
-        filter: blur(140px);
-        opacity: 0.45;
-        z-index: 1;
-    }
-
-    .orb-1 {
-        width: 350px;
-        height: 350px;
-        top: -100px;
-        right: 10%;
-        background: #d4e4ff;
-    }
-
-    .orb-2 {
-        width: 250px;
-        height: 250px;
-        bottom: -50px;
-        left: 5%;
-        background: #e8dbff;
-    }
-
-    /* كروت المنتجات وحاوياتها وتأثير الاختفاء والظهور */
-    .product-item-container {
-        opacity: 1;
-        transform: scale(1);
-        transition: opacity 0.3s ease, transform 0.3s ease;
-    }
-
-    .premium-card {
-        background: transparent !important;
-    }
-
-    .img-wrapper {
-        position: relative;
-        border: 1px solid #f2f2f2;
-        background-color: #fafafa !important;
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease;
-    }
-
-    .premium-card:hover .img-wrapper {
-        transform: translateY(-4px);
-        border-color: #e0e0e0;
-    }
-
-    .glass-badge {
-        background: rgba(255, 255, 255, 0.8) !important;
-        backdrop-filter: blur(12px) saturate(180%);
-        -webkit-backdrop-filter: blur(12px) saturate(180%);
-        color: #111111 !important;
-        border: 1px solid rgba(255, 255, 255, 0.4);
-        box-shadow: 0 4px 15px rgba(0,0,0,0.02);
-    }
-
-    .premium-img {
-        transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-
-    .premium-card:hover .premium-img {
-        transform: scale(1.04);
-    }
-
-    .premium-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        background: rgba(0, 0, 0, 0.01);
-        opacity: 0;
-        transition: opacity 0.4s ease;
-        z-index: 2;
-    }
-
-    .btn-blur {
-        background: rgba(255, 255, 255, 0.95);
-        backdrop-filter: blur(8px);
-        border: 1px solid rgba(255, 255, 255, 0.8);
-        transform: scale(0.85);
-    }
-
-    .premium-card:hover .premium-overlay {
-        opacity: 1;
-    }
-
-    .premium-card:hover .btn-blur {
-        transform: scale(1);
-    }
-
-    .btn-blur:hover {
-        background: #ffffff;
-        transform: scale(1.08) !important;
-    }
-
-    .card-title-link {
-        transition: opacity 0.2s ease, color 0.2s ease;
-    }
-
-        .card-title-link:hover {
-            color: #0d6efd !important;
-        }
-
-    .text-truncate-2 {
-        display: -webkit-box;
-        -webkit-line-clamp: 2;
-        -webkit-box-orient: vertical;
-        overflow: hidden;
-        white-space: normal;
-        line-height: 1.6;
-    }
-
-    /* زر Details الكبسولة الفخم */
-    .btn-details-capsule {
-        background-color: #111111;
-        color: #ffffff;
-        padding: 6px 6px 6px 16px;
-        border-radius: 30px;
-        font-family: 'Plus Jakarta Sans', sans-serif;
-        font-weight: 600;
-        font-size: 0.85rem;
-        letter-spacing: 0.02em;
-        cursor: pointer;
-        border: 1px solid #111111;
-    }
-
-        .btn-details-capsule .btn-text {
-            margin-right: 8px;
-        }
-
-        .btn-details-capsule .btn-icon-wrap {
-            background-color: #ffffff;
-            color: #111111;
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.3s;
-        }
-
-        .btn-details-capsule:hover {
-            background-color: #0d6efd;
-            border-color: #0d6efd;
-            color: #ffffff;
-            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.25);
-        }
-
-            .btn-details-capsule:hover .btn-icon-wrap {
-                transform: translateX(-4px);
+                empty.classList.toggle("d-none", visible > 0);
+                grid.classList.toggle("d-none", visible === 0);
             }
 
-    .transition-smooth {
-        transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .animate-fade-up {
-        animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    @@keyframes fadeUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-
-    .empty-icon-wrap {
-        width: 90px;
-        height: 90px;
-        background-color: #f5f5f7;
-    }
-</style>
+            chips.forEach(chip => chip.addEventListener("click", () => {
+                chips.forEach(c => c.classList.remove("active"));
+                chip.classList.add("active");
+                filter = chip.dataset.filter;
+                apply();
+            }));
+            sorter.addEventListener("change", apply);
+            search.addEventListener("input", apply);
+        })();
+    </script>
+}

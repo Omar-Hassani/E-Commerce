@@ -1,0 +1,43 @@
+@model Category
+@{
+    var isEdit = Model.Id != 0;
+}
+
+<div class="container">
+    <div class="page-head">
+        <nav class="crumbs"><a asp-action="Index"><i class="bi bi-arrow-right"></i> الأقسام</a></nav>
+        <h1>@(isEdit ? "تعديل القسم" : "قسم جديد")</h1>
+        <p>@(isEdit ? $"تعديل بيانات «{Model.Name}»" : "أضف قسماً جديداً لتنظيم منتجات المتجر")</p>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-7">
+            <form method="post" class="surface">
+                @if (isEdit)
+                {
+                    <input asp-for="Id" type="hidden" />
+                }
+                <div class="surface-pad">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="Name" class="form-label"></label>
+                        <input asp-for="Name" class="form-control" placeholder="مثال: إلكترونيات" autofocus />
+                        <span asp-validation-for="Name" class="text-danger small"></span>
+                    </div>
+
+                    <div>
+                        <label asp-for="DisplayOrder" class="form-label"></label>
+                        <input asp-for="DisplayOrder" class="form-control" type="number" min="0" />
+                        <div class="form-text">الأقسام ذات الرقم الأصغر تظهر أولاً.</div>
+                        <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+                    </div>
+                </div>
+                <div class="surface-head border-top border-bottom-0 justify-content-start">
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg"></i> @(isEdit ? "حفظ التغييرات" : "إنشاء القسم")</button>
+                    <a asp-action="Index" class="btn btn-light">إلغاء</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

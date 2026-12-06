@@ -1,113 +1,112 @@
 ﻿@model ShoppingCartVM
+@{
+    ViewData["Title"] = "إتمام الطلب";
+}
 
-<form method="post">
-    <div class="container my-5">
-        <div class="card shadow border-0 rounded-4">
-            <div class="card-header bg-primary bg-gradient text-light py-4">
-                <div class="row px-4">
-                    <div class="col-6">
-                        <h5 class="pt-2 text-white fw-bold"><i class="bi bi-file-earmark-text-fill"></i> ملخص الطلب</h5>
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="crumbs"><a asp-action="Index"><i class="bi bi-arrow-right"></i> العودة للسلة</a></nav>
+            <h1>إتمام الطلب</h1>
+            <p>راجع بيانات الشحن ثم أكّد طلبك</p>
+        </div>
+        <div class="steps">
+            <div class="step done"><span class="n"><i class="bi bi-check"></i></span> السلة</div>
+            <span class="sep"></span>
+            <div class="step current"><span class="n">2</span> الشحن</div>
+            <span class="sep"></span>
+            <div class="step"><span class="n">3</span> التأكيد</div>
+        </div>
+    </div>
+
+    <form method="post" data-once>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="surface">
+                    <div class="surface-head">
+                        <h2><i class="bi bi-geo-alt me-2 text-muted"></i> بيانات الشحن</h2>
                     </div>
-                    <div class="col-6 text-end">
-                        <a asp-action="Index" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold">العودة لعربة التسوق</a>
-                    </div>
-                </div>
-            </div>
+                    <div class="surface-pad">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
 
-            <div class="card-body p-4">
-                <div class="row">
-                    <div class="col-12 col-lg-6 pb-4">
-                        <h4 class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="text-primary fw-bold">تفاصيل الشحن:</span>
-                        </h4>
-
-                        <div asp-validation-summary="All" class="text-danger fw-bold mb-3"></div>
-
-                        <div class="row my-2">
-                            <div class="col-3 pt-2">
-                                <label>اسم المستلم</label>
-                            </div>
-                            <div class="col-9">
-                                <input asp-for="OrderHeader.Name" class="form-control" />
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="OrderHeader.Name" class="form-label">اسم المستلم</label>
+                                <input asp-for="OrderHeader.Name" class="form-control" autocomplete="name" />
                                 <span asp-validation-for="OrderHeader.Name" class="text-danger small"></span>
                             </div>
-                        </div>
-
-                        <div class="row my-2">
-                            <div class="col-3 pt-2">
-                                <label>رقم الهاتف</label>
-                            </div>
-                            <div class="col-9">
-                                <input asp-for="OrderHeader.PhoneNumber" class="form-control" />
+                            <div class="col-md-6">
+                                <label asp-for="OrderHeader.PhoneNumber" class="form-label">رقم الهاتف</label>
+                                <input asp-for="OrderHeader.PhoneNumber" class="form-control" type="tel" dir="ltr" autocomplete="tel" />
                                 <span asp-validation-for="OrderHeader.PhoneNumber" class="text-danger small"></span>
                             </div>
-                        </div>
-
-                        <div class="row my-2">
-                            <div class="col-3 pt-2">
-                                <label>عنوان الشارع</label>
-                            </div>
-                            <div class="col-9">
-                                <input asp-for="OrderHeader.StreetAddress" class="form-control" />
+                            <div class="col-12">
+                                <label asp-for="OrderHeader.StreetAddress" class="form-label">العنوان</label>
+                                <input asp-for="OrderHeader.StreetAddress" class="form-control" placeholder="الحي، الشارع، رقم المبنى" autocomplete="street-address" />
                                 <span asp-validation-for="OrderHeader.StreetAddress" class="text-danger small"></span>
                             </div>
-                        </div>
-
-                        <div class="row my-2">
-                            <div class="col-3 pt-2">
-                                <label>المدينة</label>
-                            </div>
-                            <div class="col-9">
-                                <input asp-for="OrderHeader.City" class="form-control" />
+                            <div class="col-md-6">
+                                <label asp-for="OrderHeader.City" class="form-label">المدينة</label>
+                                <input asp-for="OrderHeader.City" class="form-control" autocomplete="address-level2" />
                                 <span asp-validation-for="OrderHeader.City" class="text-danger small"></span>
                             </div>
-                        </div>
-
-                        <div class="row my-2">
-                            <div class="col-3 pt-2">
-                                <label>الرمز البريدي</label>
-                            </div>
-                            <div class="col-9">
-                                <input asp-for="OrderHeader.PostalCode" class="form-control" />
+                            <div class="col-md-6">
+                                <label asp-for="OrderHeader.PostalCode" class="form-label">الرمز البريدي</label>
+                                <input asp-for="OrderHeader.PostalCode" class="form-control" dir="ltr" autocomplete="postal-code" />
                                 <span asp-validation-for="OrderHeader.PostalCode" class="text-danger small"></span>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="col-12 col-lg-5 offset-lg-1">
-                        <h4 class="d-flex justify-content-between align-items-center mb-3">
-                            <span class="text-primary fw-bold">محتويات الطلب:</span>
-                        </h4>
-                        <ul class="list-group mb-3 shadow-sm">
-                            @foreach (var details in Model.ShoppingCartList)
-                            {
-                                <li class="list-group-item d-flex justify-content-between p-3">
-                                    <div>
-                                        <h6 class="my-0 fw-bold text-dark">@details.Product.Name</h6>
-                                        <small class="text-muted">الكمية: @details.Count</small>
-                                    </div>
-                                    <span class="text-muted fw-bold">@((details.Product.Price * details.Count).ToString("C"))</span>
-                                </li>
-                            }
-                            <li class="list-group-item d-flex justify-content-between bg-light p-3">
-                                <span class="text-primary fw-bold">الإجمالي الكلي (USD)</span>
-                                <strong class="text-primary fs-5 fw-bold">@Model.OrderHeader.OrderTotal.ToString("C")</strong>
-                            </li>
-                        </ul>
+                        <div class="d-flex gap-3 align-items-center mt-4 p-3 rounded-3" style="background: var(--line-soft);">
+                            <i class="bi bi-cash-coin fs-4 text-success"></i>
+                            <div>
+                                <div class="fw-bold text-ink">الدفع عند الاستلام</div>
+                                <div class="fs-8 text-muted">ادفع نقداً عند وصول طلبك</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
 
-            <div class="card-footer border-0 bg-white p-4">
-                <div class="row">
-                    <div class="col-12 col-md-4 offset-md-8">
-                        <button type="submit" value="Place Order" class="btn btn-primary bg-gradient w-100 py-3 rounded-pill fw-bold fs-5 shadow">تأكيد وإتمام الطلب</button>
+            <div class="col-lg-5">
+                <div class="surface surface-pad summary-card">
+                    <h2 class="h5 mb-3">ملخص الطلب</h2>
+                    <div class="mb-2">
+                        @foreach (var item in Model.ShoppingCartList)
+                        {
+                            <div class="mini-item">
+                                <div class="thumb">
+                                    @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                    {
+                                        <img src="@item.Product.ImageUrl" alt="@item.Product.Name" />
+                                    }
+                                    else
+                                    {
+                                        <i class="bi bi-image text-muted"></i>
+                                    }
+                                    <span class="q num">@item.Count</span>
+                                </div>
+                                <div class="info">
+                                    <strong>@item.Product.Name</strong>
+                                    <span class="num">@item.Count × @item.Product.Price.ToString("C")</span>
+                                </div>
+                                <span class="fw-bold text-ink num">@((item.Product.Price * item.Count).ToString("C"))</span>
+                            </div>
+                        }
                     </div>
+                    <div class="summary-row"><span>المجموع الفرعي</span><span class="num">@Model.OrderHeader.OrderTotal.ToString("C")</span></div>
+                    <div class="summary-row"><span>الشحن</span><span class="text-success fw-bold">مجاني</span></div>
+                    <div class="summary-row total"><span>الإجمالي</span><span class="num">@Model.OrderHeader.OrderTotal.ToString("C")</span></div>
+
+                    <button type="submit" class="btn btn-primary btn-lg w-100 mt-3">
+                        <i class="bi bi-lock"></i> تأكيد الطلب
+                    </button>
+                    <p class="fs-8 text-muted text-center mt-3 mb-0">بالضغط على «تأكيد الطلب» فإنك توافق على شروط الاستخدام وسياسة الإرجاع.</p>
                 </div>
             </div>
         </div>
-    </div>
-</form>
+    </form>
+</div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

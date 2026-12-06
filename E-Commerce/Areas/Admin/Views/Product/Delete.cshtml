@@ -1,64 +1,58 @@
 ﻿@model Product
+@{
+    ViewData["Title"] = "حذف المنتج";
+    var hasOrders = ViewBag.HasOrders is true;
+}
 
-<div class="container mt-4">
-    <div class="card shadow border-0 mt-4">
-        <div class="card-header bg-danger bg-gradient ml-0 py-3">
-            <div class="row">
-                <div class="col-12 text-center">
-                    <h2 class="text-white py-2">حذف المنتج</h2>
+<div class="container">
+    <div class="page-head">
+        <nav class="crumbs"><a asp-action="Index"><i class="bi bi-arrow-right"></i> المنتجات</a></nav>
+        <h1>حذف المنتج</h1>
+        <p>راجع البيانات قبل تأكيد الحذف</p>
+    </div>
+
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id" class="surface">
+        <div class="surface-pad">
+            <div class="danger-zone mb-4">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div>
+                    @if (hasOrders)
+                    {
+                        <text>هذا المنتج موجود في طلبات سابقة، ولا يمكن حذفه حفاظاً على سجل المبيعات.</text>
+                    }
+                    else
+                    {
+                        <text>هل أنت متأكد من حذف هذا المنتج نهائياً؟ سيتم حذف صورته أيضاً ولا يمكن التراجع.</text>
+                    }
                 </div>
             </div>
-        </div>
-        <div class="card-body p-4">
-            <form method="post" asp-action="Delete" class="row">
-                <input asp-for="Id" type="hidden" />
 
-                <div class="row">
-                    <div class="col-10">
-                        <div class="border p-3">
-                            <div class="text-danger mb-3 fw-bold">هل أنت متأكد أنك تريد حذف هذا المنتج نهائياً؟</div>
-
-                            <div class="form-floating py-2 col-12">
-                                <input asp-for="Name" disabled class="form-control border-0 shadow bg-light" />
-                                <label asp-for="Name" class="ms-2"></label>
-                            </div>
-
-                            <div class="form-floating py-2 col-12">
-                                <textarea asp-for="Description" disabled class="form-control border-0 shadow bg-light" style="height:100px;"></textarea>
-                                <label asp-for="Description" class="ms-2"></label>
-                            </div>
-
-                            <div class="form-floating py-2 col-12">
-                                <input asp-for="Price" disabled class="form-control border-0 shadow bg-light" />
-                                <label asp-for="Price" class="ms-2"></label>
-                            </div>
-
-                            <div class="form-floating py-2 col-12">
-                                <input asp-for="Category.Name" disabled class="form-control border-0 shadow bg-light" />
-                                <label asp-for="Category.Name" class="ms-2">القسم</label>
-                            </div>
-
-                            <div class="row pt-2 mt-3">
-                                <div class="col-6 col-md-3">
-                                    <button type="submit" class="btn btn-danger form-control">حذف نهائي</button>
-                                </div>
-                                <div class="col-6 col-md-3">
-                                    <a asp-controller="Product" asp-action="Index" class="btn btn-outline-secondary border form-control">
-                                        إلغاء والعودة للقائمة
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-2">
+            <div class="row g-4 align-items-center">
+                <div class="col-md-3">
+                    <div class="table-thumb w-100 h-auto" style="aspect-ratio: 1 / 1; border-radius: var(--radius-lg);">
                         @if (!string.IsNullOrEmpty(Model.ImageUrl))
                         {
-                            <img src="@Model.ImageUrl" width="100%" class="rounded border shadow-sm" style="max-height:250px; object-fit:cover;" />
+                            <img src="@Model.ImageUrl" alt="@Model.Name" style="padding: 1rem;" />
+                        }
+                        else
+                        {
+                            <i class="bi bi-image fs-1"></i>
                         }
                     </div>
                 </div>
-            </form>
+                <div class="col-md-9">
+                    <div class="info-list">
+                        <div class="row-i"><span>اسم المنتج</span><strong>@Model.Name</strong></div>
+                        <div class="row-i"><span>القسم</span><strong>@Model.Category?.Name</strong></div>
+                        <div class="row-i"><span>السعر</span><strong class="num">@Model.Price.ToString("C")</strong></div>
+                    </div>
+                    <p class="text-muted fs-7 mt-3 mb-0" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;">@Model.Description</p>
+                </div>
+            </div>
         </div>
-    </div>
+        <div class="surface-head border-top border-bottom-0 justify-content-start">
+            <button type="submit" class="btn btn-danger" disabled="@hasOrders"><i class="bi bi-trash3"></i> حذف نهائي</button>
+            <a asp-action="Index" class="btn btn-light">إلغاء</a>
+        </div>
+    </form>
 </div>

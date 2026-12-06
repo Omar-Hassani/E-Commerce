@@ -1,66 +1,97 @@
-﻿@using E_Commerce.Models
-@model List<Product>
+﻿@model List<Product>
+@{
+    ViewData["Title"] = "إدارة المنتجات";
+}
 
-<div class="container mt-4">
-    <div class="row mb-3">
-        <div class="col-6">
-            <h2 class="text-primary">قائمة المنتجات</h2>
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <h1>المنتجات</h1>
+            <p>إدارة كتالوج المتجر: <span class="num">@Model.Count</span> منتج</p>
         </div>
-        <div class="col-6 text-end">
-            <a asp-controller="Product" asp-action="Upsert" class="btn btn-primary">
-                <i class="bi bi-plus-circle"></i> إضافة منتج جديد
-            </a>
-        </div>
+        <a asp-action="Upsert" class="btn btn-primary"><i class="bi bi-plus-lg"></i> منتج جديد</a>
     </div>
 
-    <table class="table table-bordered table-striped table-hover align-middle text-center">
-        <thead class="table-dark">
-            <tr>
-                <th>الصورة</th>
-                <th>اسم المنتج</th>
-                <th>السعر</th>
-                <th>القسم التابع له</th>
-                <th>الإجراءات</th>
-            </tr>
-        </thead>
-        <tbody>
-            @if (Model != null && Model.Any())
-            {
-                foreach (var obj in Model)
-                {
-                    <tr>
-                        <td>
-                            @if (!string.IsNullOrEmpty(obj.ImageUrl))
-                            {
-                                <img src="@obj.ImageUrl" width="60" class="rounded shadow-sm" alt="@obj.Name" />
-                            }
-                            else
-                            {
-                                <span class="text-muted">لا توجد صورة</span>
-                            }
-                        </td>
-                        <td>@obj.Name</td>
-                        <td>@obj.Price.ToString("C")</td>
-                        <td>@obj.Category?.Name</td>
-                        <td>
-                            <div class="w-75 btn-group" role="group">
-                                <a asp-controller="Product" asp-action="Upsert" asp-route-id="@obj.Id" class="btn btn-success mx-2">
-                                    تعديل
-                                </a>
-                                <a asp-controller="Product" asp-action="Delete" asp-route-id="@obj.Id" class="btn btn-danger mx-2">
-                                    حذف
-                                </a>
-                            </div>
-                        </td>
-                    </tr>
-                }
-            }
-            else
-            {
-                <tr>
-                    <td colspan="5" class="text-muted">لا توجد منتجات مضافة بعد.</td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <partial name="_AdminNav" />
+
+    <div class="surface overflow-hidden">
+        @if (Model.Any())
+        {
+            <div class="surface-head">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="search" id="admin-search" class="form-control" placeholder="ابحث بالاسم أو القسم..." />
+                </div>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-modern" id="admin-table">
+                    <thead>
+                        <tr>
+                            <th>المنتج</th>
+                            <th>القسم</th>
+                            <th>السعر</th>
+                            <th class="text-end">الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var obj in Model)
+                        {
+                            <tr data-search="@($"{obj.Name} {obj.Category?.Name}".ToLowerInvariant())">
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="table-thumb">
+                                            @if (!string.IsNullOrEmpty(obj.ImageUrl))
+                                            {
+                                                <img src="@obj.ImageUrl" alt="@obj.Name" loading="lazy" />
+                                            }
+                                            else
+                                            {
+                                                <i class="bi bi-image"></i>
+                                            }
+                                        </div>
+                                        <div style="min-width: 0;">
+                                            <div class="fw-bold text-ink text-truncate" style="max-width: 320px;">@obj.Name</div>
+                                            <div class="fs-8 text-muted num">#@obj.Id</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><span class="pill">@obj.Category?.Name</span></td>
+                                <td class="fw-bold text-ink num">@obj.Price.ToString("C")</td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a asp-area="Customer" asp-controller="Home" asp-action="Details" asp-route-productId="@obj.Id" class="btn btn-light btn-icon btn-sm" title="عرض في المتجر"><i class="bi bi-eye"></i></a>
+                                        <a asp-action="Upsert" asp-route-id="@obj.Id" class="btn btn-light btn-sm"><i class="bi bi-pencil"></i> تعديل</a>
+                                        <a asp-action="Delete" asp-route-id="@obj.Id" class="btn btn-soft-danger btn-sm"><i class="bi bi-trash3"></i> حذف</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="icon"><i class="bi bi-box-seam"></i></div>
+                <h3>لا توجد منتجات بعد</h3>
+                <p>أضف أول منتج ليظهر في واجهة المتجر.</p>
+                <a asp-action="Upsert" class="btn btn-primary"><i class="bi bi-plus-lg"></i> إضافة منتج</a>
+            </div>
+        }
+    </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const input = document.getElementById("admin-search");
+            if (!input) return;
+            const rows = document.querySelectorAll("#admin-table tbody tr");
+            input.addEventListener("input", () => {
+                const term = input.value.trim().toLowerCase();
+                rows.forEach(r => r.classList.toggle("d-none", term && !r.dataset.search.includes(term)));
+            });
+        })();
+    </script>
+}

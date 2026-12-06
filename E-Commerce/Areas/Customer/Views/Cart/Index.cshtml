@@ -1,76 +1,100 @@
-﻿@model IEnumerable<ShoppingCart>
+﻿@model List<ShoppingCart>
+@{
+    ViewData["Title"] = "عربة التسوق";
+    var total = (decimal)(ViewData["TotalOrderPrice"] ?? 0m);
+    var itemsCount = Model.Sum(c => c.Count);
+}
 
-<div class="container my-5">
-    <div class="card shadow border-0 rounded-4">
-        <div class="card-header bg-primary bg-gradient text-light py-4">
-            <div class="row px-4">
-                <div class="col-6">
-                    <h5 class="pt-2 text-white fw-bold"><i class="bi bi-cart-fill"></i> عربة التسوق الخاصة بك</h5>
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <h1>عربة التسوق</h1>
+            <p>@(Model.Any() ? $"لديك {itemsCount} قطعة في سلتك" : "سلتك فارغة حالياً")</p>
+        </div>
+        @if (Model.Any())
+        {
+            <div class="steps">
+                <div class="step current"><span class="n">1</span> السلة</div>
+                <span class="sep"></span>
+                <div class="step"><span class="n">2</span> الشحن</div>
+                <span class="sep"></span>
+                <div class="step"><span class="n">3</span> التأكيد</div>
+            </div>
+        }
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="surface">
+                    @foreach (var item in Model)
+                    {
+                        <div class="cart-item">
+                            <a class="thumb" asp-controller="Home" asp-action="Details" asp-route-productId="@item.ProductId">
+                                @if (!string.IsNullOrEmpty(item.Product.ImageUrl))
+                                {
+                                    <img src="@item.Product.ImageUrl" alt="@item.Product.Name" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-image"></i>
+                                }
+                            </a>
+
+                            <div>
+                                <a class="name d-block" asp-controller="Home" asp-action="Details" asp-route-productId="@item.ProductId">@item.Product.Name</a>
+                                <div class="unit">سعر القطعة: <span class="num">@item.Product.Price.ToString("C")</span></div>
+                            </div>
+
+                            <div class="actions">
+                                <div class="stepper">
+                                    <form asp-action="Plus" asp-route-cartId="@item.Id" method="post">
+                                        <button type="submit" aria-label="زيادة"><i class="bi bi-plus"></i></button>
+                                    </form>
+                                    <span class="num">@item.Count</span>
+                                    <form asp-action="Minus" asp-route-cartId="@item.Id" method="post">
+                                        <button type="submit" aria-label="إنقاص"><i class="bi bi-dash"></i></button>
+                                    </form>
+                                </div>
+                                <span class="line-total num">@((item.Product.Price * item.Count).ToString("C"))</span>
+                                <form asp-action="Remove" asp-route-cartId="@item.Id" method="post" class="m-0">
+                                    <button type="submit" class="btn btn-soft-danger btn-icon btn-sm" aria-label="حذف" title="حذف من السلة">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    }
                 </div>
-                <div class="col-6 text-end">
-                    <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-bold">متابعة التسوق</a>
+
+                <a asp-controller="Home" asp-action="Index" class="btn btn-light mt-3">
+                    <i class="bi bi-arrow-right"></i> متابعة التسوق
+                </a>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="surface surface-pad summary-card">
+                    <h2 class="h5 mb-3">ملخص السلة</h2>
+                    <div class="summary-row"><span>المجموع الفرعي (@itemsCount قطعة)</span><span class="num">@total.ToString("C")</span></div>
+                    <div class="summary-row"><span>الشحن</span><span class="text-success fw-bold">مجاني</span></div>
+                    <div class="summary-row total"><span>الإجمالي</span><span class="num">@total.ToString("C")</span></div>
+
+                    <a asp-action="Summary" class="btn btn-primary btn-lg w-100 mt-3">
+                        متابعة إلى الشحن <i class="bi bi-arrow-left"></i>
+                    </a>
+                    <p class="fs-8 text-muted text-center mt-3 mb-0"><i class="bi bi-shield-lock me-1"></i> عملية شراء آمنة ومحمية</p>
                 </div>
             </div>
         </div>
-
-        <div class="card-body p-4">
-            @if (Model != null && Model.Any())
-            {
-                @foreach (var item in Model)
-                {
-                    <div class="row border-bottom pb-3 mb-3 align-items-center">
-                        <div class="col-4 col-md-2 text-center">
-                            <img src="@item.Product.ImageUrl" class="rounded border shadow-sm" width="100%" style="max-height:100px; object-fit:cover;" alt="@item.Product.Name" />
-                        </div>
-
-                        <div class="col-8 col-md-4">
-                            <h5 class="fw-bold text-dark mb-1">@item.Product.Name</h5>
-                            <p class="text-muted small mb-0">سعر الوحدة: @item.Product.Price.ToString("C")</p>
-                        </div>
-
-                        <div class="col-6 col-md-3 my-3 my-md-0 text-center">
-                            <div class="d-flex justify-content-center align-items-center">
-                                <a asp-action="Minus" asp-route-cartId="@item.Id" class="btn btn-outline-secondary btn-sm px-2 rounded-start-pill">
-                                    <i class="bi bi-dash-lg"></i>
-                                </a>
-
-                                <span class="mx-3 fw-bold fs-5">@item.Count</span>
-
-                                <a asp-action="Plus" asp-route-cartId="@item.Id" class="btn btn-outline-secondary btn-sm px-2 rounded-end-pill">
-                                    <i class="bi bi-plus-lg"></i>
-                                </a>
-                            </div>
-                        </div>
-
-                        <div class="col-6 col-md-3 text-end d-flex justify-content-between align-items-center">
-                            <h5 class="fw-bold text-primary mb-0">@((item.Product.Price * item.Count).ToString("C"))</h5>
-
-                            <a asp-action="Remove" asp-route-cartId="@item.Id" class="btn btn-outline-danger btn-sm rounded-circle shadow-sm">
-                                <i class="bi bi-trash-fill"></i>
-                            </a>
-                        </div>
-                    </div>
-                }
-
-                <div class="row mt-4 px-4 justify-content-end">
-                    <div class="col-12 col-md-5 col-lg-4 bg-light p-4 rounded-4 border shadow-sm text-end">
-                        <div class="d-flex justify-content-between mb-3">
-                            <span class="text-muted fw-bold">الإجمالي الكلي:</span>
-                            <span class="text-primary fw-bold fs-4">@(((decimal)ViewData["TotalOrderPrice"]).ToString("C"))</span>
-                        </div>
-                        <a asp-action="Summary" class="btn btn-success bg-gradient w-100 py-2 rounded-pill fw-bold fs-5 shadow">الانتقال لإتمام الطلب</a>
-                    </div>
-                </div>
-            }
-            else
-            {
-                <div class="text-center py-5">
-                    <i class="bi bi-cart-x text-muted" style="font-size: 5rem;"></i>
-                    <h3 class="text-muted mt-3 fw-bold">عربة التسوق فارغة حالياً!</h3>
-                    <p class="text-secondary">اذهب للمتجر وأضف بعض المنتجات لتبدأ رحلة التسوق.</p>
-                    <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-primary bg-gradient rounded-pill px-4 py-2 mt-2 fw-bold">تصفح المنتجات</a>
-                </div>
-            }
+    }
+    else
+    {
+        <div class="surface empty-state">
+            <div class="icon"><i class="bi bi-bag-x"></i></div>
+            <h3>عربة التسوق فارغة</h3>
+            <p>لم تقم بإضافة أي منتجات بعد. تصفح متجرنا واكتشف منتجات رائعة.</p>
+            <a asp-controller="Home" asp-action="Index" class="btn btn-primary"><i class="bi bi-bag"></i> تصفح المنتجات</a>
         </div>
-    </div>
+    }
 </div>

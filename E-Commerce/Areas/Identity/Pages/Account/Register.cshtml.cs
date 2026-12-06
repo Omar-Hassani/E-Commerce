@@ -59,36 +59,39 @@ namespace E_Commerce.Areas.Identity.Pages.Account
 
         public class InputModel
         {
-            [Required]
-            [EmailAddress]
-            [Display(Name = "Email")]
+            [Required(ErrorMessage = "يرجى إدخال البريد الإلكتروني")]
+            [EmailAddress(ErrorMessage = "البريد الإلكتروني غير صحيح")]
+            [Display(Name = "البريد الإلكتروني")]
             public string Email { get; set; }
 
-            [Required]
-            [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+            [Required(ErrorMessage = "يرجى إدخال كلمة المرور")]
+            [StringLength(100, ErrorMessage = "كلمة المرور يجب أن تكون {2} أحرف على الأقل", MinimumLength = 6)]
             [DataType(DataType.Password)]
-            [Display(Name = "Password")]
+            [Display(Name = "كلمة المرور")]
             public string Password { get; set; }
 
             [DataType(DataType.Password)]
-            [Display(Name = "Confirm password")]
-            [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+            [Display(Name = "تأكيد كلمة المرور")]
+            [Compare("Password", ErrorMessage = "كلمتا المرور غير متطابقتين")]
             public string ConfirmPassword { get; set; }
 
             [Required(ErrorMessage = "يرجى إدخال الاسم بالكامل")]
+            [StringLength(100)]
+            [Display(Name = "الاسم الكامل")]
             public string Name { get; set; }
 
             [Display(Name = "عنوان الشارع")]
-            public string? StreetAddress { get; set; }
+            public string StreetAddress { get; set; }
 
             [Display(Name = "المدينة")]
-            public string? City { get; set; }
+            public string City { get; set; }
 
             [Display(Name = "الرمز البريدي")]
-            public string? PostalCode { get; set; }
+            public string PostalCode { get; set; }
 
+            [Phone(ErrorMessage = "رقم الهاتف غير صحيح")]
             [Display(Name = "رقم الهاتف")]
-            public string? PhoneNumber { get; set; }
+            public string PhoneNumber { get; set; }
         }
 
         public async Task OnGetAsync(string returnUrl = null)
@@ -141,9 +144,9 @@ namespace E_Commerce.Areas.Identity.Pages.Account
                     }
                     else
                     {
-                        // 🔥 نربط الاسم المكامل بالـ Claims صراحة أثناء تسجيل الدخول التلقائي بعد التسجيل
-                        var userClaims = new List<System.Security.Claims.Claim> { new System.Security.Claims.Claim("CustomName", user.Name) };
-                        await _signInManager.SignInWithClaimsAsync(user, isPersistent: false, userClaims);
+                        // الاسم الكامل يُضاف للـ Claims تلقائياً عبر AppClaimsPrincipalFactory
+                        await _signInManager.SignInAsync(user, isPersistent: false);
+                        TempData["success"] = $"مرحباً بك {user.Name}! تم إنشاء حسابك بنجاح";
                         return LocalRedirect(returnUrl);
                     }
                 }

@@ -24,6 +24,7 @@ namespace E_Commerce.Models
 
         // تسجيل الكمية والسعر وقت الشراء الفعلي
         public int Count { get; set; }
+        [Column(TypeName = "decimal(18,2)")]
         public decimal Price { get; set; }
     }
 }

@@ -1,0 +1,65 @@
+@model OrderVM
+@{
+    var o = Model.OrderHeader;
+    ViewData["Title"] = $"الطلب #{o.Id}";
+}
+
+<div class="container">
+    <div class="page-head d-flex flex-wrap justify-content-between align-items-end gap-3">
+        <div>
+            <nav class="crumbs"><a asp-action="Index"><i class="bi bi-arrow-right"></i> طلباتي</a></nav>
+            <h1 class="d-flex align-items-center gap-3">الطلب <span class="num">#@o.Id</span> <partial name="_StatusBadge" model="o.OrderStatus" /></h1>
+            <p class="num">@o.OrderDate.ToString("yyyy/MM/dd HH:mm")</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="surface">
+                <div class="surface-head"><h2>المنتجات</h2><span class="text-muted fs-7">@Model.OrderDetailList.Sum(d => d.Count) قطعة</span></div>
+                <div class="px-4 py-2">
+                    @foreach (var d in Model.OrderDetailList)
+                    {
+                        <div class="mini-item">
+                            <div class="thumb">
+                                @if (!string.IsNullOrEmpty(d.Product?.ImageUrl))
+                                {
+                                    <img src="@d.Product.ImageUrl" alt="@d.Product.Name" />
+                                }
+                                else
+                                {
+                                    <i class="bi bi-image text-muted"></i>
+                                }
+                            </div>
+                            <div class="info">
+                                <strong>@d.Product?.Name</strong>
+                                <span class="num">@d.Count × @d.Price.ToString("C")</span>
+                            </div>
+                            <span class="fw-bold text-ink num">@((d.Price * d.Count).ToString("C"))</span>
+                        </div>
+                    }
+                </div>
+                <div class="px-4 pb-4">
+                    <div class="summary-row total"><span>الإجمالي</span><span class="num">@o.OrderTotal.ToString("C")</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4 d-grid gap-4 align-content-start">
+            <div class="surface surface-pad">
+                <h2 class="h6 mb-3">حالة الطلب</h2>
+                <partial name="_OrderTimeline" model="o" />
+            </div>
+            <div class="surface surface-pad">
+                <h2 class="h6 mb-3">عنوان الشحن</h2>
+                <div class="info-list">
+                    <div class="row-i"><span>المستلم</span><strong>@o.Name</strong></div>
+                    <div class="row-i"><span>الهاتف</span><strong class="num">@o.PhoneNumber</strong></div>
+                    <div class="row-i"><span>العنوان</span><strong>@o.StreetAddress</strong></div>
+                    <div class="row-i"><span>المدينة</span><strong>@o.City</strong></div>
+                    <div class="row-i"><span>الرمز البريدي</span><strong class="num">@o.PostalCode</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

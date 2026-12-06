@@ -1,16 +1,28 @@
-﻿<div class="container my-5 text-center py-5">
+﻿@model OrderHeader
+@{
+    ViewData["Title"] = "تم استلام طلبك";
+}
+
+<div class="container py-5">
     <div class="row justify-content-center">
-        <div class="col-md-6 bg-light p-5 rounded-4 shadow-sm border">
-            <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
-            <h2 class="text-success fw-bold mt-4">تم استلام طلبك بنجاح!</h2>
-            <p class="text-secondary fs-5 mt-2">شكراً للتسوق معنا، تم إنشاء فاتورتك ويتم الآن مراجعة الطلب.</p>
+        <div class="col-lg-6 col-md-8">
+            <div class="surface surface-pad text-center fade-up">
+                <div class="success-mark"><i class="bi bi-check-lg"></i></div>
+                <h1 class="h3 mb-2">شكراً لك، تم استلام طلبك!</h1>
+                <p class="text-muted mb-4">سنقوم بمراجعة طلبك وتجهيزه في أقرب وقت. يمكنك متابعة حالته من صفحة «طلباتي».</p>
 
-            <div class="bg-white p-3 rounded-3 border my-4">
-                <span class="text-muted fw-bold">رقم الطلب الخاص بك: </span>
-                <span class="text-primary fw-bold fs-5">#@ViewBag.OrderId</span>
+                <div class="info-list text-start p-3 rounded-3 mb-4" style="background: var(--line-soft);">
+                    <div class="row-i"><span>رقم الطلب</span><strong class="num">#@Model.Id</strong></div>
+                    <div class="row-i"><span>تاريخ الطلب</span><strong class="num">@Model.OrderDate.ToString("yyyy/MM/dd HH:mm")</strong></div>
+                    <div class="row-i"><span>المستلم</span><strong>@Model.Name</strong></div>
+                    <div class="row-i"><span>الإجمالي</span><strong class="num">@Model.OrderTotal.ToString("C")</strong></div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2 justify-content-center">
+                    <a asp-controller="Orders" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary"><i class="bi bi-receipt"></i> عرض الطلب</a>
+                    <a asp-controller="Home" asp-action="Index" class="btn btn-light">متابعة التسوق</a>
+                </div>
             </div>
-
-            <a asp-area="Customer" asp-controller="Home" asp-action="Index" class="btn btn-primary bg-gradient rounded-pill px-5 py-3 fw-bold fs-5 shadow">العودة للرئيسية</a>
         </div>
     </div>
 </div>

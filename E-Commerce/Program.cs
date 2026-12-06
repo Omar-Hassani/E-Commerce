@@ -1,106 +1,113 @@
-using E_Commerce.Data;
-using E_Commerce.Repository.IRepository;
-using E_Commerce.Repository;
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using E_Commerce.Models;
+using System.Globalization;
 using E_Commerce;
+using E_Commerce.Data;
+using E_Commerce.Models;
+using E_Commerce.Repository;
+using E_Commerce.Repository.IRepository;
+using E_Commerce.Utility;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
-var connectionString = builder.Configuration.GetConnectionString("DefaultConnection") ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(connectionString));
+// ───────────── قاعدة البيانات ─────────────
+var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
+    ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
 
+builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseSqlServer(connectionString));
 builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-// 🔥 التعديل الجذري هنا: تم التحويل إلى AddIdentity ودعم التطابق الكامل مع ApplicationUser وإضافة الأدوار Roles
+// ───────────── الهوية والصلاحيات ─────────────
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
-    options.SignIn.RequireConfirmedAccount = false; // تعطيل تأكيد الحساب بالبريد لتسهيل التجربة الحالية
+    options.SignIn.RequireConfirmedAccount = false;
+    options.User.RequireUniqueEmail = true;
+
+    // قفل الحساب مؤقتاً بعد 5 محاولات خاطئة لحمايته من التخمين
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
 })
     .AddEntityFrameworkStores<ApplicationDbContext>()
-    .AddDefaultTokenProviders(); // إضافة مجمّع التوكينات الافتراضي لدعم عمليات استعادة كلمة المرور وغيرها
+    .AddClaimsPrincipalFactory<AppClaimsPrincipalFactory>() // إضافة الاسم الكامل للـ Claims بشكل دائم
+    .AddDefaultTokenProviders()
+    .AddDefaultUI(); // تفعيل باقي صفحات الـ Identity (نسيت كلمة المرور، رفض الوصول...)
 
-builder.Services.AddControllersWithViews();
+// AddIdentity وحدها توجّه إلى /Account/Login غير الموجودة، لذلك نحدد المسارات الصحيحة صراحة
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Identity/Account/Login";
+    options.LogoutPath = "/Identity/Account/Logout";
+    options.AccessDeniedPath = "/Identity/Account/AccessDenied";
+    options.SlidingExpiration = true;
+    options.ExpireTimeSpan = TimeSpan.FromDays(7);
+});
 
-builder.Services.AddRazorPages(); // ◄ إضافة هذا السطر لحل المشكلة فوراً
+// ───────────── MVC ─────────────
+builder.Services.AddControllersWithViews(options =>
+{
+    // حماية جميع طلبات POST من هجمات CSRF تلقائياً
+    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+});
+builder.Services.AddRazorPages();
 
-// تسجيل نمط الـ Unit of Work داخل حاوية حقن الاعتماديات بدورة حياة Scoped
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-// تسجيل خدمة إرسال الإيميل (الوهمية) لحل مشكلة تفعيل الحسابات أثناء التطوير
 builder.Services.AddTransient<IEmailSender, EmailSender>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
+// ───────────── خط معالجة الطلبات ─────────────
 if (app.Environment.IsDevelopment())
 {
     app.UseMigrationsEndPoint();
 }
 else
 {
-    app.UseExceptionHandler("/Home/Error");
+    // المسار يجب أن يتضمن الـ Area لأن التوجيه الافتراضي يبدأ بـ {area}
+    app.UseExceptionHandler("/Customer/Home/Error");
     app.UseHsts();
 }
+
+// صفحات أخطاء لطيفة (404 وغيرها) بدلاً من صفحة المتصفح الفارغة
+app.UseStatusCodePagesWithReExecute("/Customer/Home/StatusCodePage", "?code={0}");
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 
+// ثقافة ثابتة لتوحيد تنسيق العملة والتواريخ والأرقام العشرية في كل الصفحات
+var culture = new CultureInfo("en-US");
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(culture),
+    SupportedCultures = new[] { culture },
+    SupportedUICultures = new[] { culture }
+});
+
 app.UseRouting();
 
-// الترتيب الأمني الحرج: التحقق من الهوية (Authentication) أولاً، ثم الصلاحيات (Authorization)
 app.UseAuthentication();
 app.UseAuthorization();
 
-// إعدادات التوجيه الخاصة بالـ Areas لدعم تقسيم إدارة المتجر عن صفحات الزوار
 app.MapControllerRoute(
     name: "default",
     pattern: "{area=Customer}/{controller=Home}/{action=Index}/{id?}");
 
-//app.MapControllerRoute(
-//    name: "default",
-//    pattern: "{controller=Home}/{action=Index}/{id?}");
-
 app.MapRazorPages();
 
-// ---- كود بذر الأدوار والمستخدم الافتراضي (Role Seeding) ----
+// ───────────── بذر الأدوار وحساب المدير ─────────────
 using (var scope = app.Services.CreateScope())
 {
-    var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
-    var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
-
-    // 1. فحص وإنشاء الأدوار إذا لم تكن موجودة مسبقاً
-    if (!roleManager.RoleExistsAsync(E_Commerce.Utility.SD.Role_Admin).GetAwaiter().GetResult())
+    var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
+    try
     {
-        roleManager.CreateAsync(new IdentityRole(E_Commerce.Utility.SD.Role_Admin)).GetAwaiter().GetResult();
-        roleManager.CreateAsync(new IdentityRole(E_Commerce.Utility.SD.Role_Customer)).GetAwaiter().GetResult();
-
-        // 2. إنشاء مستخدم مدير (Admin) افتراضي لأول مرة لتسجيل الدخول به
-        var adminUser = new ApplicationUser
-        {
-            UserName = "admin@ecommerce.com",
-            Email = "admin@ecommerce.com",
-            Name = "عمر حساني",
-            PhoneNumber = "1234567890",
-            StreetAddress = "الشارع الرئيسي",
-            City = "المدينة",
-            EmailConfirmed = true
-        };
-
-        // إنشاء الحساب بكلمة مرور قوية
-        var result = userManager.CreateAsync(adminUser, "Admin123*").GetAwaiter().GetResult();
-
-        if (result.Succeeded)
-        {
-            // ربط هذا الحساب المخصص بدور الـ Admin
-            userManager.AddToRoleAsync(adminUser, E_Commerce.Utility.SD.Role_Admin).GetAwaiter().GetResult();
-        }
+        await DbInitializer.SeedAsync(scope.ServiceProvider, app.Configuration, logger);
+    }
+    catch (Exception ex)
+    {
+        logger.LogError(ex, "حدث خطأ أثناء بذر قاعدة البيانات");
     }
 }
-
-// -------------------------------------------------------------
 
 app.Run();

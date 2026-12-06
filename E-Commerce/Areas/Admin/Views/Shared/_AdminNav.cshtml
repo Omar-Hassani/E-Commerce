@@ -1,0 +1,9 @@
+@{
+    var current = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Cls(string c) => string.Equals(current, c, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<nav class="admin-nav mb-4" aria-label="لوحة التحكم">
+    <a class="@Cls("Order")" asp-area="Admin" asp-controller="Order" asp-action="Index"><i class="bi bi-receipt-cutoff"></i> الطلبات</a>
+    <a class="@Cls("Product")" asp-area="Admin" asp-controller="Product" asp-action="Index"><i class="bi bi-box-seam"></i> المنتجات</a>
+    <a class="@Cls("Category")" asp-area="Admin" asp-controller="Category" asp-action="Index"><i class="bi bi-tags"></i> الأقسام</a>
+</nav>

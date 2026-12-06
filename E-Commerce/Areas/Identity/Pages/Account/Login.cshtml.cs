@@ -84,25 +84,23 @@ namespace E_Commerce.Areas.Identity.Pages.Account
 
             if (ModelState.IsValid)
             {
-                var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: false);
+                // الاسم الكامل يُضاف للـ Claims تلقائياً عبر AppClaimsPrincipalFactory، فلا حاجة لتسجيل دخول ثانٍ
+                var result = await _signInManager.PasswordSignInAsync(Input.Email, Input.Password, Input.RememberMe, lockoutOnFailure: true);
                 if (result.Succeeded)
                 {
                     _logger.LogInformation("User logged in.");
-
-                    // 🔥 الآن سيعمل هذا السطر بسلام وبدون مشاكل لأن الـ _userManager لم يعد Null
-                    var user = await _userManager.FindByEmailAsync(Input.Email);
-                    var userClaims = new List<System.Security.Claims.Claim> { new System.Security.Claims.Claim("CustomName", user.Name) };
-
-                    // تسجيل الدخول بالـ Claims المخصصة لضمان إرسال الاسم الكامل للـ Navbar
-                    await _signInManager.SignInWithClaimsAsync(user, isPersistent: Input.RememberMe, userClaims);
-
                     return LocalRedirect(returnUrl);
                 }
-                else
+
+                if (result.IsLockedOut)
                 {
-                    ModelState.AddModelError(string.Empty, "محاولة تسجيل دخول غير صحيحة.");
+                    _logger.LogWarning("User account locked out.");
+                    ModelState.AddModelError(string.Empty, "تم قفل الحساب مؤقتاً بسبب محاولات دخول خاطئة متكررة. حاول بعد 10 دقائق.");
                     return Page();
                 }
+
+                ModelState.AddModelError(string.Empty, "البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+                return Page();
             }
 
             // If we got this far, something failed, redisplay form

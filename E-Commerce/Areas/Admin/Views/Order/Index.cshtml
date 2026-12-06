@@ -1,49 +1,102 @@
-﻿@model IEnumerable<OrderHeader>
+﻿@model List<OrderHeader>
+@using E_Commerce.Utility
+@{
+    ViewData["Title"] = "إدارة الطلبات";
+    var counts = (Dictionary<string, int>)ViewBag.Counts;
+    var revenue = (decimal)ViewBag.Revenue;
+    var current = (string)ViewBag.Status;
+    var tabs = new[]
+    {
+        ("all", "الكل"),
+        (SD.StatusPending, SD.StatusLabel(SD.StatusPending)),
+        (SD.StatusApproved, SD.StatusLabel(SD.StatusApproved)),
+        (SD.StatusShipped, SD.StatusLabel(SD.StatusShipped)),
+        (SD.StatusCancelled, SD.StatusLabel(SD.StatusCancelled)),
+    };
+}
 
-<div class="container my-5">
-    <div class="card shadow border-0 rounded-4">
-        <div class="card-header bg-dark bg-gradient text-light py-4">
-            <div class="row px-4">
-                <div class="col-6">
-                    <h5 class="pt-2 text-white fw-bold"><i class="bi bi-list-stars"></i> لوحة إدارة واستعراض الطلبات</h5>
-                </div>
+<div class="container">
+    <div class="page-head">
+        <h1>الطلبات</h1>
+        <p>تابع طلبات العملاء وحدّث حالاتها</p>
+    </div>
+
+    <partial name="_AdminNav" />
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card"><span class="ic ic-brand"><i class="bi bi-receipt"></i></span><div><div class="label">إجمالي الطلبات</div><div class="value num">@counts["all"]</div></div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card"><span class="ic ic-warning"><i class="bi bi-hourglass-split"></i></span><div><div class="label">بانتظار المراجعة</div><div class="value num">@counts[SD.StatusPending]</div></div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card"><span class="ic ic-success"><i class="bi bi-truck"></i></span><div><div class="label">تم شحنها</div><div class="value num">@counts[SD.StatusShipped]</div></div></div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="stat-card"><span class="ic ic-info"><i class="bi bi-cash-stack"></i></span><div><div class="label">إجمالي المبيعات</div><div class="value num">@revenue.ToString("C")</div></div></div>
+        </div>
+    </div>
+
+    <div class="surface overflow-hidden">
+        <div class="surface-head flex-wrap">
+            <div class="chips">
+                @foreach (var (key, label) in tabs)
+                {
+                    <a class="chip @(current == key ? "active" : "")" asp-action="Index" asp-route-status="@(key == "all" ? null : key)">
+                        @label <span class="n num">@counts[key]</span>
+                    </a>
+                }
             </div>
         </div>
 
-        <div class="card-body p-4">
-            <table class="table table-bordered table-striped align-middle text-center" style="width:100%">
-                <thead class="table-dark">
-                    <tr>
-                        <th>رقم الطلب</th>
-                        <th>الاسم</th>
-                        <th>رقم الهاتف</th>
-                        <th>تاريخ الطلب</th>
-                        <th>الحالة</th>
-                        <th>الإجمالي</th>
-                        <th>التحكم</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var item in Model)
-                    {
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-modern">
+                    <thead>
                         <tr>
-                            <td class="fw-bold text-secondary">#@item.Id</td>
-                            <td>@item.Name</td>
-                            <td>@item.PhoneNumber</td>
-                            <td>@item.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
-                            <td>
-                                <span class="badge bg-warning text-dark px-3 py-2 rounded-pill fw-bold">@item.OrderStatus</span>
-                            </td>
-                            <td class="fw-bold text-primary">@item.OrderTotal.ToString("C")</td>
-                            <td>
-                                <a asp-action="Details" asp-route-orderId="@item.Id" class="btn btn-outline-primary btn-sm rounded-pill px-3">
-                                    <i class="bi bi-pencil-square"></i> التفاصيل
-                                </a>
-                            </td>
+                            <th>الطلب</th>
+                            <th>العميل</th>
+                            <th>التاريخ</th>
+                            <th>الحالة</th>
+                            <th>الإجمالي</th>
+                            <th class="text-end"></th>
                         </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-ink num">#@item.Id</td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2">
+                                        <span class="avatar">@(string.IsNullOrWhiteSpace(item.Name) ? "?" : item.Name.Trim()[0].ToString())</span>
+                                        <div>
+                                            <div class="fw-bold text-ink">@item.Name</div>
+                                            <div class="fs-8 text-muted num">@item.PhoneNumber</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="num">@item.OrderDate.ToString("yyyy/MM/dd HH:mm")</td>
+                                <td><partial name="_StatusBadge" model="item.OrderStatus" /></td>
+                                <td class="fw-bold text-ink num">@item.OrderTotal.ToString("C")</td>
+                                <td class="text-end">
+                                    <a asp-action="Details" asp-route-orderId="@item.Id" class="btn btn-light btn-sm">إدارة <i class="bi bi-arrow-left"></i></a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="icon"><i class="bi bi-inbox"></i></div>
+                <h3>لا توجد طلبات</h3>
+                <p>لا توجد طلبات بهذه الحالة حالياً.</p>
+            </div>
+        }
     </div>
 </div>

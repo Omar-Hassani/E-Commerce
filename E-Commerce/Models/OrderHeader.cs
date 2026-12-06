@@ -19,6 +19,7 @@ namespace E_Commerce.Models
         public DateTime OrderDate { get; set; }
         public DateTime ShippingDate { get; set; }
         [Required]
+        [Column(TypeName = "decimal(18,2)")]
         public decimal OrderTotal { get; set; }
 
         // حالات الطلب (مثال: Pending, Approved, Shipped, Cancelled)

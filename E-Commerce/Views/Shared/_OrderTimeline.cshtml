@@ -1,0 +1,36 @@
+@model OrderHeader
+@using E_Commerce.Utility
+@{
+    var s = Model.OrderStatus;
+    var cancelled = s == SD.StatusCancelled;
+    var approved = s == SD.StatusApproved || s == SD.StatusShipped;
+    var shipped = s == SD.StatusShipped;
+}
+
+<div class="timeline">
+    <div class="t done">
+        <span class="dot"><i class="bi bi-check"></i></span>
+        <div><strong>تم استلام الطلب</strong><span class="num">@Model.OrderDate.ToString("yyyy/MM/dd HH:mm")</span></div>
+    </div>
+    @if (cancelled)
+    {
+        <div class="t cancel">
+            <span class="dot"><i class="bi bi-x"></i></span>
+            <div><strong>تم إلغاء الطلب</strong><span>لن تتم معالجة هذا الطلب</span></div>
+        </div>
+    }
+    else
+    {
+        <div class="t @(approved ? "done" : "")">
+            <span class="dot">@if (approved) { <i class="bi bi-check"></i> } else { <span class="num">2</span> }</span>
+            <div><strong>تأكيد الطلب وتجهيزه</strong><span>@(approved ? "تم التأكيد" : "بانتظار المراجعة")</span></div>
+        </div>
+        <div class="t @(shipped ? "done" : "")">
+            <span class="dot">@if (shipped) { <i class="bi bi-check"></i> } else { <span class="num">3</span> }</span>
+            <div>
+                <strong>الشحن</strong>
+                <span class="num">@(shipped ? Model.ShippingDate.ToString("yyyy/MM/dd HH:mm") : "لم يُشحن بعد")</span>
+            </div>
+        </div>
+    }
+</div>

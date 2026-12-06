@@ -1,0 +1,23 @@
+@{
+    int code = ViewBag.Code is int c ? c : 404;
+    var (title, message) = code switch
+    {
+        404 => ("الصفحة غير موجودة", "يبدو أن الصفحة التي تبحث عنها قد نُقلت أو لم تعد متوفرة."),
+        403 => ("غير مصرح لك", "ليست لديك صلاحية للوصول إلى هذه الصفحة."),
+        400 => ("طلب غير صالح", "تعذر معالجة الطلب. يرجى تحديث الصفحة والمحاولة مجدداً."),
+        _ => ("حدث خطأ", "تعذر إكمال طلبك حالياً، يرجى المحاولة لاحقاً.")
+    };
+    ViewData["Title"] = title;
+}
+
+<div class="container error-page">
+    <div class="code num">@code</div>
+    <h1 class="h3 mt-3">@title</h1>
+    <p class="text-muted mx-auto" style="max-width: 30rem;">@message</p>
+    <div class="d-flex gap-2 justify-content-center mt-3">
+        <a class="btn btn-primary" asp-area="Customer" asp-controller="Home" asp-action="Index">
+            <i class="bi bi-house-door"></i> العودة للرئيسية
+        </a>
+        <a class="btn btn-light" href="javascript:history.back()">رجوع</a>
+    </div>
+</div>

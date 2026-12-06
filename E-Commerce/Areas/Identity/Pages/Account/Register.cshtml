@@ -4,152 +4,90 @@
     ViewData["Title"] = "إنشاء حساب جديد";
 }
 
-<div class="container my-5">
-    <div class="row justify-content-center">
-        <div class="col-12 col-xl-11">
-            <div class="card shadow border-0 rounded-4 overflow-hidden">
-                <div class="row g-0">
-                    
-                    <div class="col-lg-7 p-4 p-md-5 bg-white">
-                        <div class="mb-4">
-                            <h3 class="fw-bold text-success"><i class="bi bi-person-plus-fill me-2"></i> انضم إلينا اليوم</h3>
-                            <p class="text-muted small">قم بملء البيانات التالية لإنشاء حسابك المتكامل والاستمتاع بالتسوق</p>
-                        </div>
+<div class="container auth-wrap">
+    <div class="auth-card fade-up">
+        <div class="auth-form">
+            <h1>إنشاء حساب جديد</h1>
+            <p class="text-muted mb-4">انضم إلينا خلال دقيقة واحدة وابدأ التسوق فوراً.</p>
 
-                        <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-                            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 small mb-3" role="alert"></div>
-                            
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input asp-for="Input.Name" class="form-control rounded-3" placeholder="الاسم الكامل" />
-                                        <label asp-for="Input.Name">الاسم الكامل</label>
-                                        <span asp-validation-for="Input.Name" class="text-danger small fw-bold"></span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input asp-for="Input.PhoneNumber" class="form-control rounded-3" placeholder="رقم الهاتف" />
-                                        <label asp-for="Input.PhoneNumber">رقم الهاتف</label>
-                                        <span asp-validation-for="Input.PhoneNumber" class="text-danger small fw-bold"></span>
-                                    </div>
-                                </div>
-                            </div>
+            <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post" data-once>
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3 fs-7" role="alert"></div>
 
-                            <div class="form-floating mb-3">
-                                <input asp-for="Input.Email" class="form-control rounded-3" autocomplete="username" aria-required="true" placeholder="name@example.com" />
-                                <label asp-for="Input.Email">البريد الإلكتروني (Email)</label>
-                                <span asp-validation-for="Input.Email" class="text-danger small fw-bold"></span>
-                            </div>
-                            
-                            <div class="row">
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input asp-for="Input.Password" class="form-control rounded-3" autocomplete="new-password" aria-required="true" placeholder="password" />
-                                        <label asp-for="Input.Password">كلمة المرور (Password)</label>
-                                        <span asp-validation-for="Input.Password" class="text-danger small fw-bold"></span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6 mb-3">
-                                    <div class="form-floating">
-                                        <input asp-for="Input.ConfirmPassword" class="form-control rounded-3" autocomplete="new-password" aria-required="true" placeholder="password" />
-                                        <label asp-for="Input.ConfirmPassword">تأكيد كلمة المرور</label>
-                                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger small fw-bold"></span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <h5 class="text-secondary fw-semibold mb-3 mt-2 border-bottom pb-2 fs-6"><i class="bi bi-geo-alt-fill me-1"></i> تفاصيل العنوان والشحن</h5>
-
-                            <div class="form-floating mb-3">
-                                <input asp-for="Input.StreetAddress" class="form-control rounded-3" placeholder="عنوان الشارع" />
-                                <label asp-for="Input.StreetAddress">عنوان الشارع</label>
-                                <span asp-validation-for="Input.StreetAddress" class="text-danger small fw-bold"></span>
-                            </div>
-
-                            <div class="row mb-4">
-                                <div class="col-md-6 mb-3 mb-md-0">
-                                    <div class="form-floating">
-                                        <input asp-for="Input.City" class="form-control rounded-3" placeholder="المدينة" />
-                                        <label asp-for="Input.City">المدينة</label>
-                                        <span asp-validation-for="Input.City" class="text-danger small fw-bold"></span>
-                                    </div>
-                                </div>
-                                <div class="col-md-6">
-                                    <div class="form-floating">
-                                        <input asp-for="Input.PostalCode" class="form-control rounded-3" placeholder="الرمز البريدي" />
-                                        <label asp-for="Input.PostalCode">الرمز البريدي</label>
-                                        <span asp-validation-for="Input.PostalCode" class="text-danger small fw-bold"></span>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <button id="registerSubmit" type="submit" class="btn btn-success bg-gradient w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm border-0 transition-all">
-                                إنشاء الحساب الجديد
-                            </button>
-                        </form>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Input.Name" class="form-label"></label>
+                        <input asp-for="Input.Name" class="form-control" autocomplete="name" autofocus />
+                        <span asp-validation-for="Input.Name" class="text-danger small"></span>
                     </div>
-
-                    <div class="col-lg-5 p-4 p-md-5 bg-light border-start border-light d-flex flex-column justify-content-center">
-                        <div class="mb-4 text-center text-lg-start">
-                            <h4 class="fw-bold text-secondary"><i class="bi bi-globe me-2"></i> ربط الحسابات</h4>
-                            <p class="text-muted small">سجل بسرعة وبضغطة زر عبر منصات التواصل المتاحة</p>
-                        </div>
-                        
-                        @{
-                            if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                            {
-                                <div class="alert alert-info rounded-4 border-0 shadow-sm p-4 text-center" role="alert">
-                                    <i class="bi bi-info-circle-fill fs-3 text-info d-block mb-2"></i>
-                                    <p class="mb-0 small text-secondary fw-semibold">
-                                        لا توجد خدمات تسجيل خارجية مفعّلة حالياً. يمكنك إعدادها لاحقاً من الـ Back-End (مثل Google أو Facebook).
-                                    </p>
-                                </div>
-                            }
-                            else
-                            {
-                                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="form-horizontal">
-                                    <div class="d-grid gap-2">
-                                        @foreach (var provider in Model.ExternalLogins!)
-                                        {
-                                            <button type="submit" class="btn btn-outline-success btn-lg rounded-pill fw-semibold fs-6 py-2 transition-all" name="provider" value="@provider.Name" title="Log in using your @provider.DisplayName account">
-                                                التسجيل بواسطة @provider.DisplayName
-                                            </button>
-                                        }
-                                    </div>
-                                </form>
-                            }
-                        }
-
-                        <div class="text-center mt-5 pt-4 border-top border-2 border-white">
-                            <p class="text-secondary small mb-1">لديك حساب مفعل بالفعل على متجرنا؟</p>
-                            <a asp-page="./Login" class="btn btn-sm btn-outline-primary rounded-pill px-4 fw-bold text-decoration-none">سجل دخولك مباشرة</a>
-                        </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.PhoneNumber" class="form-label"></label>
+                        <input asp-for="Input.PhoneNumber" class="form-control" type="tel" dir="ltr" autocomplete="tel" />
+                        <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
                     </div>
-
+                    <div class="col-12">
+                        <label asp-for="Input.Email" class="form-label"></label>
+                        <input asp-for="Input.Email" class="form-control" autocomplete="username" dir="ltr" placeholder="name@example.com" />
+                        <span asp-validation-for="Input.Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.Password" class="form-label"></label>
+                        <div class="position-relative">
+                            <input asp-for="Input.Password" id="regPassword" class="form-control" autocomplete="new-password" dir="ltr" />
+                            <button type="button" class="pw-toggle" data-toggle-password="#regPassword" aria-label="إظهار كلمة المرور"><i class="bi bi-eye"></i></button>
+                        </div>
+                        <span asp-validation-for="Input.Password" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.ConfirmPassword" class="form-label"></label>
+                        <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" dir="ltr" />
+                        <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
+                    </div>
                 </div>
-            </div>
+
+                <div class="or-sep">عنوان الشحن (اختياري)</div>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-12">
+                        <label asp-for="Input.StreetAddress" class="form-label"></label>
+                        <input asp-for="Input.StreetAddress" class="form-control" autocomplete="street-address" />
+                        <span asp-validation-for="Input.StreetAddress" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.City" class="form-label"></label>
+                        <input asp-for="Input.City" class="form-control" autocomplete="address-level2" />
+                        <span asp-validation-for="Input.City" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Input.PostalCode" class="form-label"></label>
+                        <input asp-for="Input.PostalCode" class="form-control" dir="ltr" autocomplete="postal-code" />
+                        <span asp-validation-for="Input.PostalCode" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <button id="registerSubmit" type="submit" class="btn btn-primary btn-lg w-100">إنشاء الحساب</button>
+            </form>
+
+            @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+            {
+                <div class="or-sep">أو</div>
+                <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post" class="d-grid gap-2">
+                    @foreach (var provider in Model.ExternalLogins!)
+                    {
+                        <button type="submit" class="btn btn-light" name="provider" value="@provider.Name">التسجيل بواسطة @provider.DisplayName</button>
+                    }
+                </form>
+            }
+
+            <p class="text-center text-muted fs-7 mt-4 mb-0">
+                لديك حساب بالفعل؟
+                <a asp-page="./Login" asp-route-returnUrl="@Model.ReturnUrl" class="fw-bold">سجّل دخولك</a>
+            </p>
         </div>
+
+        <partial name="_AuthSide" model="@("ابدأ رحلة تسوق ممتعة مع آلاف المنتجات المميزة.")" />
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
-
-<style>
-    /* لمسات CSS ذكية لتحسين تجربة المستخدم البصرية */
-    .form-floating > .form-control:focus ~ label,
-    .form-floating > .form-control:not(:placeholder-shown) ~ label {
-        transform: scale(0.85) translateY(-0.5rem) translateX(0.15rem);
-    }
-    
-    .transition-all {
-        transition: all 0.3s ease-in-out;
-    }
-    
-    .transition-all:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.12) !important;
-    }
-</style>
